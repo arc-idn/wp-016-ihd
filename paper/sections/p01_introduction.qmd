@@ -1,0 +1,45 @@
+# Introduction {#sec-intro}
+
+## Ischaemic heart disease and the chronic phase {#sec-intro-burden}
+
+Ischaemic heart disease is the largest single cause of cardiovascular death worldwide. In 2019, cardiovascular disease caused `r N$gbd_cvd$text` deaths, including `r N$gbd_ihd$text` from ischaemic heart disease [@roth2020]. In Indonesia, ischaemic heart disease, cerebrovascular disease and diabetes were the three leading causes of lost healthy life in 2016 [@mboi2018]. During the long chronic phase, care aims to prevent infarction, heart failure and death [@knuuti2020].
+
+Guidelines for chronic coronary syndromes describe long-term lifestyle change, antianginal and preventive drugs, control of blood pressure, glucose and lipids, and revascularisation for selected patients [@knuuti2020; @virani2023]. Two large trials of stable coronary disease found no reduction in death or myocardial infarction with an invasive strategy added to optimal medical therapy [@boden2007; @maron2020]. A high share of revascularisation is therefore not a target for chronic disease. The paper uses the share as a measure of access to interventional cardiology for patients who need the procedure.
+
+Too few patients in many countries receive drugs for secondary prevention. In a 17-country survey, only `r N$yusuf_apl$text` of adults with a history of coronary heart disease or stroke took antiplatelet drugs, `r N$yusuf_bb$text` took beta blockers, `r N$yusuf_ace$text` took angiotensin-converting-enzyme inhibitors or angiotensin-receptor blockers, and `r N$yusuf_stat$text` took statins. The drugs were used least in low-income countries [@yusuf2011].
+
+## The national insurance scheme and the claims recorded {#sec-intro-jkn}
+
+The national insurance scheme, *Jaminan Kesehatan Nasional* (JKN), is Indonesia's route to universal health coverage and pays for primary care and hospital services [@agustina2019]. BPJS Kesehatan administers JKN and releases claims from a sample of members for research [@fatimah2025]. The claims record each hospital admission and outpatient visit with the diagnosis, the length of stay and the amount paid, and the claims record each primary-care contact. The membership file records the segment, the residence and the year of death of each member.
+
+Claims record contacts with services that file a claim. Claims do not record drugs dispensed, patients' blood pressure, cholesterol or glucose, or angiogram findings. Patients who never reach a facility that files a claim and patients who use services outside JKN are absent from claims. Claims analysis therefore describes chronic coronary disease among patients JKN serves in hospital. Claims analysis does not describe the burden of disease in the community. The rate of patients served is a lower bound for the community burden.
+
+Earlier research on JKN claims describes cardiovascular disease financing [@nugraheni2023]. A regional study of acute coronary syndrome found that in-hospital mortality fell by `r N$qalby_fall$text` after JKN began, while admissions rose more than threefold [@qalby2024]. Access to revascularisation infrastructure is unequal in Indonesia. A survey of 335 catheterisation laboratories found `r N$dakota_density$text` laboratories per million people. The survey found `r N$dakota_urban$text` of urban residents and `r N$dakota_rural$text` of rural residents within two hours of a laboratory [@dakota2026]. Little is known from JKN claims about how many patients with chronic ischaemic heart disease the scheme serves, where and by whom the patients are served, or how the patients fare in hospital. Little is known from JKN claims about care costs.
+
+## Research questions {#sec-rq}
+
+The paper asks eight research questions (@tbl-rq). The first covers patients served and growth in patient numbers. The second asks where and how patients receive care. The third concerns admission outcomes, and the fourth patients' other diseases. The fifth covers access to revascularisation, the sixth spending, and the seventh equity across membership segments and provinces. The eighth compares patients served with heart disease reported in the community. @sec-framework explains what each question should show in claims and why.
+
+```{r}
+#| label: tbl-rq
+#| tbl-cap: "Research questions and the evidence used for each"
+# Table of the eight research questions with the section of the Results that answers each. Reads nothing; writes nothing.
+rq <- data.frame(
+  RQ = paste0("RQ", 1:8),
+  `Research question` = c(
+    "How many patients with chronic ischaemic heart disease does JKN serve each year, how fast does the number grow, and who and where are the patients?",
+    "Where do the patients receive care: in primary care, in hospital outpatient clinics or in admissions, in which hospitals, and after which referral?",
+    "How severe are the admissions, how long do the patients stay, and how many die in hospital, die within 30 days or return to hospital?",
+    "Which other diseases do the patients carry, and how many?",
+    "How many admissions include a revascularisation, and how does the share differ by age, region and membership segment?",
+    "How much does JKN spend on the hospital care of the patients, on whom, and on what?",
+    "Are the patients served equally across membership segments, islands and provinces?",
+    "How does the number of patients served compare with the heart disease reported by adults in the community?"),
+  `Evidence in Chapter 5` = c("@sec-rq1", "@sec-rq2", "@sec-rq3", "@sec-rq4", "@sec-rq5", "@sec-rq6", "@sec-rq7", "@sec-rq8"),
+  check.names = FALSE)
+tab(rq)
+```
+
+*Note.* The study defines chronic ischaemic heart disease using codes I20, I24 and I25 of the tenth revision of the International Classification of Diseases (ICD-10) [@whoicd10]. *Source:* this study.
+
+The estimates describe patients and episodes in the regular sample, weighted to the national projection of JKN members except where the paper reports a sample count. The paper does not estimate the incidence of ischaemic heart disease in Indonesia.

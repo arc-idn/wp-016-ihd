@@ -1,0 +1,137 @@
+---
+title: "Chronic Ischaemic Heart Disease in National Health Insurance, 2017-2024"
+subtitle: "Patients served, care received, outcomes in hospital, spending and equity, in the BPJS Kesehatan sample of national health insurance claims"
+author: "ARC Research Center, Non-Communicable Diseases"
+date: "2026-11-28"
+date-format: "D MMMM YYYY"
+pagetitle: "Chronic Ischaemic Heart Disease in JKN, 2017-2024 | ARC Institute"
+---
+
+```{=html}
+<!--
+==============================================================================
+Chronic ischaemic heart disease in the National Health Insurance (JKN), 2017-2024  (canonical paper, English)
+
+HOW TO RUN IN RSTUDIO
+  1. Open "NCD-E-05.Rproj" (in the parent folder) in RStudio.
+  2. Open this file, analysis/report_ihd_EN.qmd, and press Render (or run quarto render report_ihd_EN.qmd in the analysis folder).
+     Output: analysis/report_ihd_EN.html. The numbers behind every exhibit go to analysis/outputs/tables/ (and analysis/tables/, which the slide deck
+     reads), one workbook of them to analysis/outputs/tables_ihd_jkn.xlsx, the figures to analysis/outputs/figures/, and the register of every
+     number in the text to analysis/outputs/_numbers.csv. The render takes about one minute and needs no database and no password.
+  The paper starts from the frozen aggregate tables of the engine (ihd_jkn_aggregates.rds) and from the raw diagnosis fields of the hospital claims
+  of the cohort patients (data/hospital_claims.rds, written once by R/00_extract.R, which needs database read access and is run by an authorised
+  person). The render recomputes the table of the number of comorbidities from the raw rows and stops if the other comorbidity table does not
+  return to the aggregate table.
+
+FLOW
+  ihd_jkn_aggregates.rds   the 88 aggregate tables of the engine run of 23 June 2026 (list A, with the table of patients pt)
+  data/hospital_claims.rds raw diagnosis fields of the hospital claims of the cohort patients; data/icd10_3char.csv names of the ICD-10 codes
+  data/frozen/             five exhibits carried from the earlier edition of 3 July 2026 as printed
+  R/01_bundle.R .. R/04_frozen.R   load the tables, recompute the comorbidity count, English labels, carried exhibits
+  R/05_setup.R             packages, options, ARC style (R/arc_style.R)
+  R/06_load.R              runs R/01 to R/04
+  R/07_house.R             chart colours, chart without title, number formats, helper that writes the numbers behind every exhibit
+  R/08_text_helpers.R      number register of the text, table helper, run information
+  R/09_framework.R         the conceptual diagram
+  R/10_equity.R            rates by segment, concentration index, arithmetic checks
+  R/11_numbers.R           every number quoted in the text, registered once
+  R/12_workbook.R          companion workbook
+  sections/*.qmd           the chapters of the paper; references.bib and R/apa.csl the sources and their style
+  R/engine_ihd.R           the database engine that wrote the aggregate tables (kept for the record, not run)
+  outputs/                 everything the render writes
+==============================================================================
+-->
+```
+
+```{r}
+#| label: setup
+#| include: false
+# Setup of the render: stops unless the render runs in the analysis folder (Quarto runs the chunks of a document in the folder of the
+# document), then runs the steps of the paper in order. Reads data/ and R/; writes outputs/ and tables/.
+stopifnot(file.exists("report_ihd_EN.qmd"))
+source(file.path("R", "05_setup.R"))             # step 5: packages, options, ARC style
+source(file.path("R", "06_load.R"))              # step 6: list A and pt, comorbidity count, English labels, carried exhibits
+source(file.path("R", "07_house.R"))             # step 7: chart colours, chart without title, number formats, helper of the exhibits
+source(file.path("R", "08_text_helpers.R"))      # step 8: number register, table helper, run information
+source(file.path("R", "09_framework.R"))         # step 9: the conceptual diagram
+source(file.path("R", "10_equity.R"))            # step 10: rates by segment, concentration index, arithmetic checks
+source(file.path("R", "11_numbers.R"))           # step 11: every number quoted in the text, registered once
+source(file.path("R", "12_workbook.R"))          # step 12: companion workbook
+knitr::opts_chunk$set(dev = "svglite", fig.ext = "svg", fig.align = "center", out.width = "100%")   # vector figures
+```
+
+::: {.edition-line}
+**Edition 7, 28 November 2026.**
+
+**Author and analysis:** ARC Research Center, Non-Communicable Diseases.
+:::
+
+# Abstract {.unnumbered}
+
+**Background.** Ischaemic heart disease is the largest single cause of cardiovascular death worldwide. In 2019, ischaemic heart disease accounted for `r N$gbd_ihd$text` of the `r N$gbd_cvd$text` cardiovascular deaths [@roth2020]. Guidelines place long-term medical therapy and risk-factor control at the centre of chronic care [@knuuti2020]. Little is known from JKN claims about how many patients with chronic ischaemic heart disease the scheme serves, where the patients are served, how the patients fare in hospital and what care costs. The study described patients with chronic ischaemic heart disease served by JKN in hospital from 2017 to 2024.
+
+**Methods.** The analysis used the regular sample of the BPJS Kesehatan Sample Data, a one per cent sample of households. The sample included `r N$n_cohort$text` patients with a hospital claim coded I20, I24 or I25, weighted to `r N$wt_cohort$text` patients in the national projection of JKN members. Annual measures included the number of patients served and the rate per 100,000 members. The analysis described setting, severity, length of stay and referral. Measures included case fatality, readmission, comorbidity, revascularisation recognised from the text of the package and the verified amount of claims. The analysis compared rates by membership segment, island and province, and compared patients served with heart disease reported in the 2018 community survey.
+
+**Findings.** The weighted number of patients served rose from `r N$y17$text` in 2017 to `r N$y24$text` in 2024, and the rate per 100,000 members rose from `r N$rate17$text` to `r N$rate24$text`. Of the patients, `r N$p_inp$text` were ever admitted, and outpatient claims accounted for `r N$p_rj_claims$text` of weighted claims. Case fatality among inpatient episodes was `r N$cfr_all$text` and rose from `r N$cfr_u40$text` below 40 years to `r N$cfr_75$text` at 75 years or more. Hypertension was recorded for `r N$co_ht$text` of patients, heart failure for `r N$co_hf$text` and diabetes for `r N$co_dm$text`. Revascularisation was recorded in `r N$revasc_all$text` of inpatient episodes. The share ranged from `r N$rv_nonpbi$text` outside the subsidised segments to `r N$rv_pbi$text` in the subsidised segments, and from `r N$rv_java$text` in Java to `r N$rv_mal$text` in Maluku and Papua. The verified amount of hospital claims in 2024 was IDR `r N$cost24_tn$text` trillion. The highest 10% of patients carried `r N$par10$text` of the amount. Patients served in 2024 numbered `r N$jkn_24$text` per 1,000 members, against `r N$rkd_per_mille$text` per 1,000 for heart disease reported in 2018.
+
+**Interpretation.** **JKN serves a growing number of patients with chronic ischaemic heart disease, mostly in hospital outpatient care. Claims show unequal access to revascularisation but cannot show whether patients receive secondary prevention drugs.** The number of patients served is a lower bound for disease in the community. The crude rate by membership segment follows members' age and does not show an inverse care law. The case rule, recognition of procedures from the text of the package and partial death records limit the estimates. Dispensing records, procedure codes and a death register would show whether care follows the guidelines.
+
+**Keywords:** chronic ischaemic heart disease; coronary heart disease; national health insurance; claims data; revascularisation; health care costs; health inequality; Indonesia; JKN
+
+{{< include sections/p01_introduction.qmd >}}
+
+{{< include sections/p02_framework.qmd >}}
+
+{{< include sections/p03_data.qmd >}}
+
+{{< include sections/p05_methods.qmd >}}
+
+{{< include sections/p06_results.qmd >}}
+
+{{< include sections/p08_discussion.qmd >}}
+
+{{< include sections/p09_data_required.qmd >}}
+
+{{< include sections/p11_answers.qmd >}}
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
+
+{{< include sections/p10_appendix.qmd >}}
+
+{{< include sections/s_codemap.qmd >}}
+
+## A.8 Revision history {.unnumbered #sec-app-revisions}
+
+**The paper is revised in numbered editions, and the table lists what changed in each edition.** The numbers of figures and tables in the rows of the earlier editions are the numbers of those editions.
+
+```{r}
+#| label: tbl-revisions
+#| tbl-cap: "Revision history"
+# Revision history table. Editions 1 to 3 are as published; the row of edition 4 lists the changes of structure, text and labels. Reads nothing; writes nothing.
+tab(data.frame(
+  Edition = as.character(1:7),
+  Date = c("21 June 2026", "3 July 2026", "8 November 2026", "19 November 2026", "24 November 2026", "26 November 2026", "28 November 2026"),
+  Changes = c(
+    "First edition (English and Indonesian).",
+    "Second edition (English, Indonesian and an English edition that shows the analysis code): adds the table of patient characteristics and an appendix on the referral gate, continuity of care, formal equity measures and the consistency validator.",
+    "Third edition: the report is rendered from the folder of the analysis; the table of the number of comorbidities is recomputed from the raw hospital rows; the figures of the verified amount carry the correct label; English only.",
+    paste("Rewritten as a paper organised by eight research questions: Introduction, Conceptual framework and hypotheses, Data, Methods, Results, Discussion, Data still required and Answers to the research questions, with an abstract, a list of checked sources, a code map and this history; ARC page style in the palette of the non-communicable diseases; no code is shown on the page.",
+          "Every number in the text comes from the number register, and every exhibit of the earlier editions is kept (Appendix A.2). Figures carry no title of their own, and the caption holds title, unit, limit and source.",
+          "Corrections of text and labels, earlier statement to new statement, are in @tbl-corrections; every table has the numbers of the earlier edition. Two tables are new, the cascade of care and the distribution of outpatient visits, computed from tables of the same aggregate file that earlier editions did not print.",
+          "English wording revised for the reader in a language pass with Codex Luna, and every change was read against the earlier text."),
+    "Reader language: builder terms and references to builder appendices removed from the reader's text; no number changed.",
+    "English wording revised throughout under the ARC Editorial Standard (substantive prose edit). Numbers, exhibits and pages unchanged.",
+    "JKN labels corrected from the BPJS dictionary: the names of the three-character diagnosis codes in the tables of ischaemic heart disease codes and of the most frequent diagnoses; numbers unchanged."),
+  check.names = FALSE))
+```
+
+```{r}
+#| label: write-outputs
+#| include: false
+# Closing steps: the register of every number quoted in the text (outputs/_numbers.csv) and the companion workbook (outputs/tables_ihd_jkn.xlsx).
+write_numbers()
+write_workbook()
+```

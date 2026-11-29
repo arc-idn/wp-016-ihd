@@ -1,0 +1,66 @@
+# Conceptual framework and hypotheses {#sec-framework}
+
+A patient with chronic ischaemic heart disease appears in claims only when the patient uses a covered service and the diagnosis is coded (@fig-framework). Claims therefore reflect four things: contacts with primary care, outpatient visits and hospital admissions, the amount paid for each claim, and deaths recorded in hospital or in the membership file. Claims do not record prescribed drugs, risk-factor control or the reason for each visit. The hypotheses set out the patterns expected in claims if the care pathway in @sec-intro describes JKN care. Each hypothesis identifies where the expected pattern would appear. The authors wrote the hypotheses after seeing earlier results from the same data. The paper tests each hypothesis by describing the sample.
+
+```{r}
+#| label: fig-framework
+#| fig-cap: "**Conceptual framework: the care pathway of a patient with chronic ischaemic heart disease in JKN, what claims record at each step and what lies outside claims.** The diagram is conceptual and no arrow was estimated. The hypotheses H1 to H9 are stated in @tbl-hypotheses, and the tags above each step show the hypotheses that the step carries. Source: framework developed for this paper from the literature cited in @sec-intro."
+#| fig-width: 9
+#| fig-height: 5
+# Conceptual diagram of the care pathway; uses no data. Reads R/09_framework.R; writes outputs/tables/framework_fig1.csv.
+f_framework()
+```
+
+**The number of patients served rises faster than membership, with a fall in the pandemic years (H1).** Chronic disease accumulates survivors, and JKN membership and hospital service use grew over the period [@agustina2019]. The number of patients and the rate per 100,000 members are therefore expected to rise from 2017 to 2024. The rate should fall in 2020 and 2021 because a claims study found `r N$nug_fall$text` fewer patients using cardiovascular services in referral hospitals in 2020 than in 2019 [@nugraheni2023].
+
+**Most care is expected to take place in hospital outpatient settings, with few primary-care contacts coded with the diagnosis (H2).** Guidelines place long-term follow-up and risk-factor control in outpatient care [@knuuti2020; @virani2023]. Most patients are therefore expected to be seen as outpatients, with a minority expected to be admitted. Outpatient claims should far outnumber admissions. Contacts coded in primary care are expected to be fewer than hospital claims because patients may be diagnosed and followed in hospital.
+
+**Admissions come mostly from other hospitals and directly, and most patients are treated near home (H3).** For worsening disease, admission is expected through emergency entry or transfer, with few recorded referrals from primary care. Most episodes are expected to occur in the district of the referring facility because hospitals that treat chronic disease are spread across districts.
+
+**In-hospital fatality rises with age and severity, and admissions with the disease as a secondary diagnosis raise the pooled figure (H4).** In-hospital fatality is expected to be higher among older patients and in the severe group of the casemix classification. Admissions with another primary diagnosis and chronic ischaemic heart disease among the secondary diagnoses are expected to end in death more often because death follows the primary condition.
+
+**Patients are expected to have several other diseases (H5).** Hypertension, heart failure and diabetes share risk factors with ischaemic heart disease, so the three diseases are expected in a large share of patients [@quan2005]. Hospital claims record only coded diagnoses, so the shares are lower bounds.
+
+**Access to revascularisation is expected to be low and unequal (H6).** Travel time to a catheterisation laboratory is short in Java and Bali and long in Maluku and Papua. BPJS Kesehatan covers fewer than half of the laboratories [@dakota2026]. The share of admissions with a revascularisation is therefore expected to be lower in the eastern islands, among patients in the subsidised segments and among the oldest patients. Two trials of stable coronary disease found no reduction in deaths with routine revascularisation, so the analysis uses the share as a measure of access and not of quality [@boden2007; @maron2020].
+
+**Spending is concentrated in admissions and among a small share of patients (H7).** Admissions cost more than outpatient visits, and admissions with a revascularisation cost more than other admissions. A small share of patients is therefore expected to carry a large share of the amount paid.
+
+**The rate of patients served differs by membership segment, island and province in a pattern that does not follow need (H8).** Access to hospital care differs across groups with the same need [@hart1971; @levesque2013]. The rate of patients served is expected to be lower in the eastern provinces and to differ across segments. Part of the crude difference between segments is expected to follow members' age.
+
+**The patients served in one year are far fewer than the heart disease reported in the community, and the gap varies by province (H9).** Adults with heart disease are absent from claims if the disease goes undetected, if treated in primary care without a claim or if treated outside JKN. The 2018 national survey uses a broader definition to report heart disease [@riskesdas2018]. The gap between the survey and one year's claims is therefore expected to be large and to vary across provinces.
+
+```{r}
+#| label: tbl-hypotheses
+#| tbl-cap: "Hypotheses, expected patterns in claims, where each would appear in the data available now and the data not yet available that would show it"
+# Table of the nine hypotheses. Reads nothing; writes nothing.
+tab(data.frame(
+  Hypothesis = c("H1. The number served rises faster than membership, with a fall in 2020 and 2021", "H2. Care is mostly outpatient hospital care, and primary care records few contacts",
+                 "H3. Admissions come mostly from other hospitals and directly, and most patients are treated near home", "H4. In-hospital fatality rises with age and severity, and the pooled figure is raised by secondary-diagnosis admissions",
+                 "H5. Patients carry several other diseases", "H6. Access to revascularisation is low and unequal",
+                 "H7. Spending is concentrated in admissions and in a small share of patients", "H8. The rate served differs by segment, island and province in a pattern that does not follow need",
+                 "H9. The patients served in one year are far fewer than the heart disease reported in the community, and the gap varies by province"),
+  `Expected pattern in claims` = c(
+    "A rate per 100,000 members that rises from 2017 to 2024 and dips in 2020 and 2021",
+    "Outpatient claims far outnumber admissions; a minority of patients is ever admitted; primary-care contacts fewer than hospital claims",
+    "Few admissions with a referral link from primary care; hospitals as the main referrer; most episodes within the district",
+    "Fatality higher in older patients and in the severe group; higher fatality when the disease is a secondary diagnosis only",
+    "Hypertension, heart failure and diabetes in a large share of patients; several diseases in the same patient",
+    "A low share of admissions with a revascularisation, lower in the eastern islands, in subsidised segments and at older ages",
+    "Admissions carry most of the amount paid; episodes with a revascularisation cost more; a small share of patients carries a large share of spending",
+    "Lower rates in the eastern provinces; different rates by segment, with part of the difference following age",
+    "A national rate of one year far below the survey prevalence; gaps that differ across provinces"),
+  `Where it appears in the data available now` = c("@sec-rq1", "@sec-rq2", "@sec-rq2", "@sec-rq3", "@sec-rq4", "@sec-rq5", "@sec-rq6", "@sec-rq7", "@sec-rq8"),
+  `Data not yet available that would show it` = c(
+    "Population counts of the disease by year, to separate the growth of the disease from the growth of access",
+    "Contacts in primary care of the patients who never file a claim; drugs dispensed",
+    "Time from first symptom to admission; the facility that sent each patient",
+    "Cause of death; deaths after discharge",
+    "Diagnoses from medical records and the results of examinations",
+    "Door-to-device time and the code of each procedure; the map of laboratories by district",
+    "Cost of outpatient drugs outside the hospital package",
+    "Household wealth and distance to the nearest hospital with a cardiology service",
+    "Survey and claims on one definition of heart disease"),
+  check.names = FALSE))
+```
+
+*Note.* H1 to H9 follow the care pathway of @fig-framework. The framework, developed for the paper, draws on the sources cited in the text. *Source:* this study.

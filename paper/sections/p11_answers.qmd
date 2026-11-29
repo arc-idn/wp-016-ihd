@@ -1,0 +1,17 @@
+# Answers to the research questions {#sec-answers}
+
+**RQ1. How many patients does JKN serve, and who and where are the patients?** JKN served `r N$y24$text` patients in 2024 against `r N$y17$text` in 2017, while the rate per 100,000 members rose from `r N$rate17$text` to `r N$rate24$text`. Most patients were aged 55 to 74 years, `r N$male$text` were men, and `r N$isl_java$text` lived in Java.
+
+**RQ2. Where do the patients receive care?** Hospital outpatient care accounts for `r N$p_rj_claims$text` of the weighted claims, and `r N$p_inp$text` of the patients were ever admitted. Hospitals refer `r N$ref_hosp$text` of inpatient episodes with a known referrer, and `r N$geo_same$text` of the episodes occur in the district of the referring facility.
+
+**RQ3. How do the patients fare in hospital?** Case fatality is `r N$cfr_all$text`, and the proxy of death within 30 days is `r N$m30$text`. Case fatality is `r N$cfr_75$text` at 75 years or more and `r N$cfr_sev$text` in the severe group; of the discharges, `r N$re30$text` are followed by a readmission with the disease within 30 days.
+
+**RQ4. Which other diseases do the patients carry?** Claims record hypertension for `r N$co_ht$text` of the patients, heart failure for `r N$co_hf$text` and diabetes for `r N$co_dm$text`. Of the patients, `r N$p_multi$text` carry two or more of five counted conditions.
+
+**RQ5. How many admissions include a revascularisation?** Recorded revascularisations occurred in `r N$revasc_all$text` of admissions and were almost all percutaneous coronary interventions. Shares are `r N$rv_nonpbi$text` outside the subsidised segments against `r N$rv_pbi$text` in the subsidised segments, and `r N$rv_mal$text` in Maluku and Papua against `r N$rv_java$text` in Java.
+
+**RQ6. How much does JKN spend on the hospital care of the patients?** The verified amount was IDR `r N$cost24_tn$text` trillion in 2024 and IDR `r N$cost_all_tn$text` trillion over 2017 to 2024. Admissions account for `r N$cost_ri_share$text` of the amount, and the highest 10% of patients account for `r N$par10$text`.
+
+**RQ7. Are the patients served equally?** The crude cumulative rate is highest among non-workers and lowest in the subsidised segments, while the rate is `r N$rate_java$text` per 100,000 members in Java against `r N$rate_mal$text` in Maluku and Papua. The age-standardised ratio reverses the segments' crude order, so the crude pattern does not reflect the inverse care law.
+
+**RQ8. How do the patients served compare with heart disease in the community?** Patients served in 2024 are `r N$jkn_24$text` per 1,000 members against `r N$rkd_per_mille$text` per 1,000 in the 2018 survey. The cumulative rate over eight years is `r N$jkn_cum$text` per 1,000, and the ratio of survey prevalence to the claims rate differs widely across provinces.

@@ -1,0 +1,355 @@
+# Appendix {.unnumbered}
+
+## A.1 Corrections of this edition {.unnumbered #sec-app-corrections}
+
+The numbers of every table of the earlier edition are unchanged, and nine statements and labels are corrected. @tbl-corrections gives each item in the earlier edition and in this edition.
+
+```{r}
+#| label: tbl-corrections
+#| tbl-cap: "Statements and labels that changed in this edition against the earlier edition"
+# Table of the corrections, earlier edition to this edition. Reads the register of numbers (R/11_numbers.R); writes nothing.
+tab(data.frame(
+  Item = c("Text of the highlights of 2024: share of hospitalised patients who died", "Text of the highlights of 2024: share of hospitalised patients with a revascularisation",
+           "Text of the key takeaway of the hospital chapter: mean length of stay", "Text of the equity chapter: representation of men",
+           "Table of the type of patients (earlier Table ★.5)", "Table of intensive care (earlier Table ★.5b), proportion of intensive care", "Table of the cohort (earlier Table F.0), label of the revascularisation row",
+           "Tables of the length of stay and of the fatality by type (earlier Tables C.4b and F.1c)", "Explanation of the absence of 2015 and 2016"),
+  `Earlier edition` = c("About 1 of 9 hospitalised patients died in hospital", "Only about 1 of 7 hospitalised patients received an invasive reperfusion procedure",
+                        "The mean length of stay fell from about 5 days in 2017 to about 4 days in 2024", "Chronic ischaemic heart disease is strongly over-represented in men (index 1.03)",
+                        "Titled acute myocardial infarction against recurrent myocardial infarction", "The value printed as a percent sign with no figure", "Patients undergoing elective revascularisation",
+                        "Titled by acute and recurrent myocardial infarction", "The patients of 2015 and 2016 are not linked to the membership file"),
+  `This edition` = c(paste0("About 1 of 20: ", N$cfr24$text, " in 2024"), paste0(N$revasc24$text, " in 2024 and ", N$revasc_all$text, " in 2017 to 2024, about 1 of 10"),
+                     paste0("From ", N$los17$text, " days in 2017 to ", N$los24$text, " days in 2024"), paste0("Slightly over-represented (index ", N$repr_m$text, ")"),
+                     "Titled by type of chronic ischaemic heart disease; the numbers are unchanged", paste0(N$icu_pct$text, ", computed as ", N$icu$text, " episodes of ", N$n_inp$text),
+                     "Patients with a revascularisation package; the package text does not show whether the procedure was elective", "Titled by type of ischaemic heart disease",
+                     "The admission diagnosis field is empty in the claims of the cohort patients in those years"),
+  check.names = FALSE))
+```
+
+*Note.* The counts behind the statements are in the tables of @sec-rq3, @sec-rq5 and @sec-rq7. The corrected statements are text and labels, and no table has a changed number. *Source:* this study.
+
+## A.2 Where the exhibits of the earlier edition went {.unnumbered #sec-app-map}
+
+Every exhibit of the earlier edition appears in this edition, and @tbl-exhibit-map gives the place of each exhibit. The numbers behind each exhibit are in the outputs folder and in the companion workbook.
+
+```{r}
+#| label: tbl-exhibit-map
+#| tbl-cap: "Exhibits of the earlier edition and where each is in this edition"
+# Table of the exhibits of the earlier edition and their place in this edition. Reads data/exhibit_map.csv; writes nothing.
+em <- read.csv("data/exhibit_map.csv", stringsAsFactors = FALSE)
+ref <- function(x) vapply(strsplit(x, " and ", fixed = TRUE), function(p) paste(ifelse(grepl("^(fig|tbl|sec)-", p), paste0("@", p), p), collapse = " and "), "")
+tab(data.frame(`Exhibit of the earlier edition` = em$title, `This edition` = ref(em$edition4_label), check.names = FALSE))
+```
+
+*Note.* The framework figure and the tables of the research questions, hypotheses, sources, measures, assumptions, results by hypothesis, data required, corrections, code map and revision history, with the tables of the cascade of care and of the outpatient visits, are new in this edition. *Source:* this study.
+
+## A.3 Detailed tables {.unnumbered #sec-app-tables}
+
+```{r}
+#| label: tbl-f-ihd-tab
+#| tbl-cap: "Claims in the sample for the codes of ischaemic heart disease, I20 to I25. Unit: weighted claims"
+# Table: Claims in the sample for the codes of ischaemic heart disease, I20 to I25.
+# Reads A$ihd_context; writes outputs/tables/F0_ihd_context_tab.csv.
+ict <- A$ihd_context |> filter(nchar(icd3)==3) |> select(`ICD-10`=icd3, `Disease / condition`=disease, `Claims (sample)`=raw, `Claims (weighted)`=wt) |> wcsv("F0_ihd_context_tab")
+gt::gt(ict) |> gt::fmt_number(columns=3:4,decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=4, colors=scales::col_numeric(SEQ,domain=NULL)) |>
+gfmt()
+```
+
+*Note.* The counts are claims in any year of the sample and include claims outside the cohort. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+```{r}
+#| label: tbl-a-year-tab
+#| tbl-cap: "Patients served per year, sample and weighted. Unit: unique patients"
+# Table: Patients served per year, sample and weighted.
+# Reads A$year; writes outputs/tables/A1_year_total.csv.
+yttab <- A$year |> transmute(Year=yr, `Patients (sample)`=raw, `Patients (weighted)`=wt,
+  `Chronic CHD/I25 (weighted)`=wt_chronic, `Ever hospitalised (weighted)`=wt_inp) |> wcsv("A1_year_total")
+gt::gt(yttab) |> gt::fmt_number(columns=2:5,decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=3, colors=scales::col_numeric(SEQ,domain=NULL)) |>
+gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+```{r}
+#| label: tbl-a-rate-tab
+#| tbl-cap: "Patients served per 100,000 JKN members per year. Unit: patients per 100,000 members"
+# Table: Patients served per 100,000 JKN members per year.
+# Reads A$prev_rate; writes outputs/tables/A2_prev_rate_tab.csv.
+prt <- A$prev_rate |> filter(!is.na(per100k)) |> transmute(Year=yr, `Patients (weighted)`=wt,
+  `JKN members (DJSN)`=round(jkn), `Rate per 100k`=per100k) |> wcsv("A2_prev_rate_tab")
+gt::gt(prt) |> gt::fmt_number(columns=2:3,decimals=0,use_seps=TRUE) |> gt::fmt_number(columns=4,decimals=2) |>
+  gt::data_color(columns=4, colors=scales::col_numeric(SEQ,domain=NULL)) |>
+gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+```{r}
+#| label: tbl-a-year-age-tab
+#| tbl-cap: "Patients served by year and age group. Unit: weighted unique patients"
+# Table: Patients served by year and age group.
+# Reads A$year_age; writes outputs/tables/A4_year_age_wide.csv.
+yaw <- A$year_age |> mutate(ageband=factor(ageband,levels=ABLAB)) |>
+  tidyr::pivot_wider(names_from=ageband, values_from=wt, values_fill=0) |> arrange(yr) |> rename(Year=yr) |> wcsv("A4_year_age_wide")
+gt::gt(yaw) |> gt::fmt_number(columns=-1,decimals=0,use_seps=TRUE) |>
+gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+```{r}
+#| label: tbl-a-agesex-tab
+#| tbl-cap: "Patients served by age group and sex. Unit: weighted unique patients"
+# Table: Patients served by age group and sex.
+# Reads A$age_sex; writes outputs/tables/A5_age_sex.csv.
+asx <- A$age_sex |> mutate(ageband=factor(ageband,levels=ABLAB)) |> arrange(ageband) |> wcsv("A5_age_sex")
+gt::gt(asx) |> gt::cols_label(ageband="Age group") |>
+gt::fmt_number(columns=-1,decimals=0,use_seps=TRUE) |>
+gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+```{r}
+#| label: tbl-b-fktp-tab
+#| tbl-cap: "Primary-care contacts coded with chronic ischaemic heart disease per year. Unit: contacts in the sample"
+# Table: Primary-care contacts coded with chronic ischaemic heart disease per year.
+# Reads A$fktp_year; writes outputs/tables/B1_fktp_year_tab.csv.
+fyt <- A$fktp_year |> select(Year=yr, `Chronic CHD FKTP contacts (sample)`=n) |> wcsv("B1_fktp_year_tab")
+gt::gt(fyt) |> gt::fmt_number(columns=2,decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=2, colors=scales::col_numeric(SEQ,domain=NULL)) |>
+gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, primary-care claims 2015-2024; diagnosis coded I20, I24 or I25; not weighted.
+
+
+```{r}
+#| label: tbl-f-cfr-age-tab
+#| tbl-cap: "Case fatality of the inpatient episodes by age group. Unit: inpatient episodes"
+# Table: Case fatality of the inpatient episodes by age group.
+# Writes outputs/tables/F1_cfr_age_tab.csv.
+cat2 <- ca |> select(`Age group`=ageband, `Inpatient episodes`=n_inp, `Deaths`=deaths, `CFR (%)`=cfr_pct) |> wcsv("F1_cfr_age_tab")
+gt::gt(cat2) |> gt::fmt_number(columns=2:3,decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=4, colors=scales::col_numeric(SEQ_R,domain=NULL)) |>
+gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+```{r}
+#| label: tbl-g-comorb-tab
+#| tbl-cap: "Other diseases of the patients. Unit: patients"
+# Table: Other diseases of the patients.
+# Reads A$comorbid.
+gt::gt(A$comorbid |> select(komorbid, n_pts, pct)) |> gt::cols_label(komorbid="Comorbidity", n_pts="Patients (sample)", pct="% of chronic CHD patients") |>
+gt::fmt_number(columns=n_pts,decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=pct, colors=scales::col_numeric(SEQ,domain=NULL)) |>
+gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+```{r}
+#| label: tbl-g-count-tab
+#| tbl-cap: "Number of other diseases per patient. Unit: patients"
+# Table: Number of other diseases per patient.
+# Reads A$comorbid_count (recomputed from the raw hospital rows); writes outputs/tables/G2_comorbid_count_tab.csv.
+cct <- A$comorbid_count |> select(`Number of comorbidities`=n_komorbid, `Patients (sample)`=n_pts, `% of chronic CHD patients`=pct) |> wcsv("G2_comorbid_count_tab")
+gt::gt(cct) |> gt::fmt_number(columns=2,decimals=0,use_seps=TRUE) |> gt::fmt_number(columns=3,decimals=1) |>
+  gt::data_color(columns=3, colors=scales::col_numeric(SEQ,domain=NULL)) |>
+gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+```{r}
+#| label: tbl-star-rv-year-tab
+#| tbl-cap: "Share of inpatient episodes with a revascularisation per year. Unit: inpatient episodes"
+# Table: Share of inpatient episodes with a revascularisation per year.
+# Writes outputs/tables/X1_revasc_year_tab.csv.
+rvyt <- rvy |> select(Year=yr, `Inpatient episodes (sample)`=n_inp, `Revascularisations (sample)`=revasc, `Revasc rate (%)`=revasc_pct) |> wcsv("X1_revasc_year_tab")
+gt::gt(rvyt) |> gt::fmt_number(columns=2:3,decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=4, colors=scales::col_numeric(SEQ,domain=NULL)) |>
+gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+```{r}
+#| label: tbl-h-cost-year-tab
+#| tbl-cap: "Verified amount of hospital claims per year. Unit: claims in the sample, billion IDR"
+# Table: Verified amount of hospital claims per year.
+# Reads A$cost_year; writes outputs/tables/H1_cost_year_tab.csv.
+cyt <- A$cost_year |> transmute(Year=yr, `Claims (sample)`=n_claims, `Total (trillion IDR)`=round(total_bil_idr/1000,3),
+  `Mean cost/claim (IDR)`=mean_cost, `Median (Rp)`=median_cost) |> wcsv("H1_cost_year_tab")
+gt::gt(cyt) |> gt::fmt_number(columns=c(2,4,5),decimals=0,use_seps=TRUE) |> gt::fmt_number(columns=3,decimals=3) |>
+  gt::data_color(columns=3, colors=scales::col_numeric(SEQ,domain=NULL)) |>
+gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+```{r}
+#| label: tbl-h-cost-age-tab
+#| tbl-cap: "Verified amount of hospital claims by age group. Unit: claims in the sample, IDR"
+# Table: Verified amount of hospital claims by age group.
+# Reads A$cost_age; writes outputs/tables/H2_cost_age_tab.csv.
+ct3 <- A$cost_age |> mutate(ageband=factor(ageband,levels=ABLAB)) |> filter(!is.na(ageband)) |> arrange(ageband) |>
+  select(`Age group`=ageband, `Claims (sample)`=n_claims, `Mean cost (IDR)`=mean_cost, `Total (billion IDR)`=total_bil) |> wcsv("H2_cost_age_tab")
+gt::gt(ct3) |> gt::fmt_number(columns=2:3,decimals=0,use_seps=TRUE) |> gt::fmt_number(columns=4,decimals=1,use_seps=TRUE) |>
+  gt::data_color(columns=4, colors=scales::col_numeric(SEQ,domain=NULL)) |>
+gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+```{r}
+#| label: tbl-h-cbg-tab
+#| tbl-cap: "The 12 most frequent INA-CBG packages on the claims. Unit: claims in the sample, IDR"
+# Table: The 12 most frequent INA-CBG packages on the claims.
+# Reads A$cbg_top.
+gt::gt(A$cbg_top |> head(12) |> mutate(cbg=stringr::str_to_title(tolower(cbg)))) |>
+  gt::cols_label(cbg="INA-CBG", n="Claims (sample)", mean_cost="Mean cost (IDR)", total_bil="Total (billion IDR)") |>
+gt::fmt_number(columns=c(n,mean_cost),decimals=0,use_seps=TRUE) |> gt::fmt_number(columns=total_bil,decimals=1,use_seps=TRUE) |>
+  gt::data_color(columns=total_bil, colors=scales::col_numeric(SEQ,domain=NULL)) |>
+gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+```{r}
+#| label: tbl-i-seg-tab
+#| tbl-cap: "Cumulative rate of patients served by membership segment. Unit: patients per 100,000 members"
+# Table: Cumulative rate of patients served by membership segment.
+# Reads A$equity_seg; writes outputs/tables/I1_equity_seg_tab.csv.
+eqt <- A$equity_seg |> select(seg_en, pbi, served_wt, wt, per100k) |> wcsv("I1_equity_seg_tab")
+gt::gt(eqt) |> gt::cols_label(seg_en="Segment", pbi="Group", served_wt="Served (weighted)", wt="Segment members (weighted)", per100k="per 100k members") |>
+gt::fmt_number(columns=c(served_wt,wt),decimals=0,use_seps=TRUE) |> gt::fmt_number(columns=per100k,decimals=1) |>
+  gt::data_color(columns=per100k, colors=scales::col_numeric(SEQ,domain=NULL)) |>
+gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+```{r}
+#| label: tbl-l-icl-tab
+#| tbl-cap: "Cumulative rate of patients served by segment, per 1,000 members. Unit: patients per 1,000 members"
+# Table: Rate of patients served per 1,000 members by segment. Reads srs (R/10_equity.R); writes nothing.
+srs |> arrange(desc(per_1000)) |> select(seg_en, served_wt, wt, per_1000) |>
+  gt::gt() |> gt::cols_label(seg_en="Segment", served_wt="Served (weighted)", wt="JKN members (weighted)", per_1000="per 1,000") |>
+  gt::fmt_number(columns=c(served_wt,wt), decimals=0, use_seps=TRUE) |> gt::fmt_number(columns=per_1000, decimals=2) |> gfmt()
+```
+
+*Note.* The denominator counts members of the same segment in the regular sample. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+```{r}
+#| label: tbl-s-pathway-tab
+#| tbl-cap: "Inpatient episodes by the diagnosis that qualified the claim. Unit: claims and inpatient episodes in the sample"
+# Table: Inpatient episodes by the diagnosis that qualified the claim.
+# Reads A$sens_pathway; writes outputs/tables/S1_sens_pathway_tab.csv.
+spt <- A$sens_pathway |> select(`Diagnosis pathway`=jalur, `Inpatient episodes (sample)`=n_ri, `All claims (sample)`=n_all, `In-hospital deaths (sample)`=deaths_ri) |> wcsv("S1_sens_pathway_tab")
+gt::gt(spt) |> gt::fmt_number(columns=2:4,decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=2, colors=scales::col_numeric(SEQ,domain=NULL)) |>
+gfmt()
+```
+
+*Note.* The cohort excludes claims coded only with Z09 in a secondary diagnosis. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+```{r}
+#| label: tbl-s-cfr-pathway-tab
+#| tbl-cap: "Case fatality by the diagnosis that qualified the claim. Unit: inpatient episodes"
+# Table: Case fatality by the diagnosis that qualified the claim.
+# Reads A$cfr_pathway, A$cfr_overall; writes outputs/tables/S2_cfr_pathway_tab.csv.
+cpt <- A$cfr_pathway |> select(`Case-definition pathway`=jalur, `Inpatient episodes (sample)`=n_inp, `Deaths (sample)`=deaths, `CFR (%)`=cfr_pct) |> wcsv("S2_cfr_pathway_tab")
+gt::gt(cpt) |> gt::fmt_number(columns=2:3,decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=4, colors=scales::col_numeric(SEQ_R,domain=NULL)) |>
+gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+```{r}
+#| label: tbl-tri-prov-tab
+#| tbl-cap: "Heart disease in the community and chronic ischaemic heart disease served by JKN, by province. Unit: per 1,000 persons or members"
+# Table: Heart disease in the community and chronic ischaemic heart disease served by JKN, by province.
+# Reads A$gap_prov; writes outputs/tables/T2_gap_prov_tab.csv.
+gpt <- A$gap_prov |> filter(!is.na(prov_name)) |> arrange(desc(rkd_heart_per_mille)) |>
+  select(Province=prov_name, Island=island, `Riskesdas heart disease (per 1,000)`=rkd_heart_per_mille,
+         `Chronic CHD served by JKN (per 1,000)`=jkn_ihd_per_mille, `Ratio (community/served)`=ratio) |> wcsv("T2_gap_prov_tab")
+gt::gt(gpt) |> gt::fmt_number(columns=3:5,decimals=1) |>
+  gt::data_color(columns=5, colors=scales::col_numeric(SEQ_R,domain=NULL)) |>
+gfmt()
+```
+
+*Note.* The ratio is survey prevalence divided by the cumulative rate of patients served. *Source:* Riskesdas 2018 individual microdata, weighted; BPJS Kesehatan Sample Data, regular sample, 2017-2024.
+
+
+## A.4 Where the exhibits of the earlier edition went: carried exhibits {.unnumbered #sec-app-frozen}
+
+Five exhibits are carried from the earlier edition of 3 July 2026 as printed: the characteristics of the patients against the members of JKN (@tbl-fz-t1), the referral link by setting (@tbl-fz-l3), the continuity of visits (@tbl-fz-l4), the earlier concentration index (@tbl-fz-l6) and the age-standardised ratio (@tbl-fz-l7). The values were copied from the published page, and the code that computed the exhibits was not kept in the folder of the analysis, so the exhibits cannot be recomputed. The earlier concentration index uses a method that differs from the method of @sec-rq7, and both are shown. The introductions and takeaways that the earlier edition printed with the five exhibits are not carried, and the Results restate their content from the values of the exhibits.
+
+## A.5 Patients per year and cumulative patient-years {.unnumbered #sec-app-cumulative}
+
+@fig-l-cumulative and @tbl-l-cumulative-tab show each year's patient count alongside the running sum of annual counts. The sum counts a patient once for each year with a claim, so the total is a count of patient-years, not persons.
+
+```{r}
+#| label: fig-l-cumulative
+#| fig-cap: "**Patients served per year and cumulative patient-years.** Unit: weighted patient-years. The cumulative line counts a patient once for each year with a claim. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-height: 4.6
+# Figure: Patients served per year and cumulative patient-years.
+# Reads A$year; writes outputs/tables/L2_cumulative.csv.
+cw <- A$year |> transmute(yr, wt_per_year=wt, cum_wt=cumsum(wt), raw_per_year=raw, cum_raw=cumsum(raw)) |> wcsv("L2_cumulative")
+cwl <- cw |> select(yr, `Per year (weighted)`=wt_per_year, `Cumulative (weighted)`=cum_wt) |>
+  tidyr::pivot_longer(-yr, names_to="view", values_to="wt")
+ggplot(cwl, aes(yr, wt, color=view, group=view)) + geom_line(linewidth=1) + geom_point(size=2.2) +
+  scale_color_manual(values=c("Per year (weighted)"=AMBER,"Cumulative (weighted)"=NAVY), name=NULL) + yrx() +
+  scale_y_continuous(labels=label_number(scale_cut=cut_short_scale()), limits=c(0,NA), expand=expansion(mult=c(0,.12))) +
+  labs(title="Chronic CHD burden served: per year vs cumulative · Unit: patient-years (weighted)",
+       subtitle="Per year = patients observed each year (pandemic trough 2020-2021); cumulative = accumulation of observed patient-years.",
+       x=NULL, y="Patient-years (weighted)", caption=CAP) + th()
+```
+
+
+```{r}
+#| label: tbl-l-cumulative-tab
+#| tbl-cap: "Patients served per year and cumulative patient-years. Unit: patient-years"
+# Table: Patients served per year and cumulative patient-years.
+cw |> transmute(Year=yr, `Patients/year (sample)`=raw_per_year, `Patients/year (weighted)`=wt_per_year,
+  `Cumulative (weighted)`=cum_wt, `Cumulative (sample)`=cum_raw) |>
+  gt::gt() |> gt::fmt_number(columns=2:5, decimals=0, use_seps=TRUE) |>
+  gt::data_color(columns=4, colors=scales::col_numeric(SEQ,domain=NULL)) |>
+gfmt()
+```
+
+*Note.* The sum is a count of patient-years and not of lifetime patients. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+## A.6 Inputs of the paper and the checks of the inputs {.unnumbered #sec-app-validator}
+
+```{r}
+#| label: tbl-validator
+#| tbl-cap: "Arithmetic checks of the aggregate tables. Unit: checks"
+# Table: Arithmetic checks of the aggregate tables. Reads qa_tbl (R/10_equity.R); writes nothing.
+qa_tbl |> gt::gt() |> gfmt()
+```
+
+*Note.* The checks are arithmetic checks on the aggregate tables of the engine. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+

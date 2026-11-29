@@ -1,0 +1,1348 @@
+# Results {#sec-results}
+
+## The served population at a glance {#sec-overview}
+
+**JKN served `r N$y24$text` patients with chronic ischaemic heart disease in 2024, and the verified amount of the hospital claims of the patients was IDR `r N$cost24_tn$text` trillion.** The number of patients served rose each year from 2021 to 2024. The count rose from `r N$y17$text` in 2017 to `r N$y24$text` in 2024 (@tbl-headline). Hospital outpatient care accounted for most contacts, and `r N$p_inp$text` of patients were ever admitted. Of the inpatient episodes in 2024, `r N$cfr24$text` ended in death in hospital and `r N$revasc24$text` included a revascularisation. The 2024 rate of patients served was `r N$rate24$text` per 100,000 members, against `r N$rkd_per_mille$text` per 1,000 for heart disease reported in the community.
+
+```{r}
+#| label: tbl-headline
+#| tbl-cap: "Headline figures of the paper"
+# Headline table: one line for each research question. Reads the register of numbers (R/11_numbers.R); writes nothing.
+tab(data.frame(
+  Indicator = c("Patients served in 2024 (weighted)", "Patients served in 2017 (weighted)", "Rate of patients served per 100,000 members, 2024",
+                "Patients in the cohort, 2017-2024 (sample and weighted)", "Patients ever admitted to hospital", "Case fatality of inpatient episodes, 2024 and 2017-2024",
+                "Inpatient episodes with a revascularisation, 2024 and 2017-2024", "Patients with two or more of five other diseases", "Verified amount of hospital claims, 2024 and 2017-2024",
+                "Share of spending carried by the highest 10% of patients", "Rate served per 100,000 members, non-worker segment against subsidised national segment",
+                "Heart disease reported by adults in the community, 2018 (per 1,000)"),
+  Value = c(N$y24$text, N$y17$text, N$rate24$text, paste0(N$n_cohort$text, " and ", N$wt_cohort$text), N$p_inp$text, paste0(N$cfr24$text, " and ", N$cfr_all$text),
+            paste0(N$revasc24$text, " and ", N$revasc_all$text), N$p_multi$text, paste0("IDR ", N$cost24_tn$text, " trillion and IDR ", N$cost_all_tn$text, " trillion"),
+            N$par10$text, paste0(N$seg_nw$text, " against ", N$seg_apbn$text), N$rkd_per_mille$text),
+  check.names = FALSE))
+```
+
+*Note.* Patient counts are unique persons by year or cohort, weighted by PSTV15. Amounts are nominal. The verified amount is what BPJS Kesehatan verified for hospital claims (FKL48). *Source:* BPJS Kesehatan, Sample Data, regular sample, 2017-2024; Riskesdas 2018; ARC analysis.
+
+## RQ1: How many patients does JKN serve, and who and where are the patients? {#sec-rq1}
+
+### Patients served per year {#sec-rq1-trend}
+
+**The weighted number of patients served rose `r N$fold$text`-fold from 2017 to 2024, with a pause in 2020 and 2021.** The number reached `r N$y19$text` in 2019, fell to `r N$y20$text` in 2020 and stood at `r N$y21$text` in 2021. The count rose to `r N$y22$text` in 2022, `r N$y23$text` in 2023 and `r N$y24$text` in 2024. An I25 claim was recorded for `r N$p_i25_24$text` of patients served in 2024 (@fig-a-year and @tbl-a-year-tab). The regular sample counts `r N$raw17$text` patients in 2017 and `r N$raw24$text` in 2024.
+
+```{r}
+#| label: fig-a-year
+#| fig-cap: "**Patients served per year, by type of disease.** Unit: weighted unique patients. Chronic ischaemic heart disease (I25) is a patient with any I25 claim in the year, and the other forms are I20 and I24. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 12
+#| fig-height: 5.5
+# Figure: Patients served per year, by type of disease.
+# Reads A$year; writes outputs/tables/A1_year_type.csv.
+yt <- A$year |> mutate(`Chronic CHD (I25)`=wt_chronic, `Other forms of CHD (I20/I24)`=wt-wt_chronic) |>
+  select(yr, `Chronic CHD (I25)`, `Other forms of CHD (I20/I24)`) |> tidyr::pivot_longer(-yr, names_to="type", values_to="wt") |>
+  mutate(type=factor(type,levels=c("Chronic CHD (I25)","Other forms of CHD (I20/I24)"))) |> wcsv("A1_year_type")
+ytot <- A$year
+ggplot(yt, aes(yr, wt, fill=type)) + geom_col(width=.72) +
+  geom_text(data=ytot, aes(yr, wt, label=label_number(scale_cut=cut_short_scale())(wt)), vjust=-0.5, size=2.7, color=NAVY2, fontface="bold", inherit.aes=FALSE) +
+  scale_fill_manual(values=c("Chronic CHD (I25)"=NAVY,"Other forms of CHD (I20/I24)"=AMBER), name=NULL) + yrx() +
+  scale_y_continuous(labels=label_number(scale_cut=cut_short_scale()), expand=expansion(mult=c(0,.1))) +
+  labs(title="Chronic CHD Patients Served by JKN per Year, by Type · Unit: unique patients",
+       subtitle="Weighted unique patients. Trend rises sharply (especially since 2022), reflecting ageing, risk factor burden, and expanded JKN referral access.",
+       x=NULL, y="Patients (weighted)", caption=CAP) + th()
+```
+
+
+**The rate per 100,000 members rose from `r N$rate17$text` in 2017 to `r N$rate24$text` in 2024, because the number of patients grew faster than the membership.** The rate was `r N$rate19$text` in 2019, fell to `r N$rate20$text` in 2020 and `r N$rate21$text` in 2021, and rose to `r N$rate22$text` in 2022 and `r N$rate23$text` in 2023 (@fig-a-rate). JKN membership grew `r N$mem_fold$text`-fold from 2017 to 2024, while the patient count grew `r N$fold$text`-fold, as H1 anticipated.
+
+```{r}
+#| label: fig-a-rate
+#| fig-cap: "**Patients served per 100,000 JKN members per year.** Unit: weighted unique patients per 100,000 members. The denominator is the national number of JKN members of each year (DJSN). Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 12
+#| fig-height: 5
+# Figure: Patients served per 100,000 JKN members per year.
+# Reads A$prev_rate; writes outputs/tables/A2_prev_rate.csv.
+pr <- A$prev_rate |> filter(!is.na(per100k)) |> wcsv("A2_prev_rate")
+ggplot(pr, aes(yr, per100k)) + geom_line(linewidth=1, color=NAVY) + geom_point(size=2.3, color=NAVY) +
+  geom_text(aes(label=formatC(per100k,format="f",digits=1)), vjust=-0.9, size=3, color=NAVY2, fontface="bold") +
+  yrx() + scale_y_continuous(limits=c(0,NA), expand=expansion(mult=c(0,.16))) +
+  labs(title="Chronic CHD Served Rate per 100,000 JKN Members per Year · Unit: unique patients",
+       subtitle="Chronic CHD patients (weighted) per year divided by national JKN members (DJSN denominator). Note: dip in 2020-2021 related to COVID-19 pandemic (service deferral).",
+       x=NULL, y="Chronic CHD served per 100,000 members", caption=CAP) + th()
+```
+
+
+**The rate of new patients fell from 2018 to 2021 and rose afterwards, and the rate cannot be read as the incidence of the disease.** A patient is new in the year of the patient's first claim in the cohort, so the 2017 figure equals the rate of patients served and every later figure excludes patients already served. The rate of new patients was `r N$inc18$text` per 100,000 members in 2018, `r N$inc21$text` in 2021 and `r N$inc24$text` in 2024 (@fig-a-inc). The growing number of patients already served partly accounts for the early fall.
+
+```{r}
+#| label: fig-a-inc
+#| fig-cap: "**New patients per 100,000 members per year.** Unit: new unique patients per 100,000 members. A patient is new in the year of the first claim of the cohort, so the value of 2017 counts every patient served in 2017 and equals the rate served. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 12
+#| fig-height: 5
+# Figure: New patients per 100,000 members per year.
+# Reads A$incidence; writes outputs/tables/A3_incidence.csv.
+inc <- A$incidence |> filter(!is.na(per100k)) |> wcsv("A3_incidence")
+ggplot(inc, aes(yr, per100k)) + geom_col(width=.7, fill=ORANGE) +
+  geom_text(aes(label=formatC(per100k,format="f",digits=1)), vjust=-0.5, size=2.9, color=NAVY2, fontface="bold") +
+  yrx() + scale_y_continuous(limits=c(0,NA), expand=expansion(mult=c(0,.14))) +
+  labs(title="Chronic CHD Served Incidence (New Patients) per 100,000 Members per Year · Unit: new unique patients",
+       subtitle="Patients with first chronic CHD claim in that year (first observed year >= 2016), divided by national JKN members.",
+       x=NULL, y="New chronic CHD patients per 100,000 members", caption=CAP) + th()
+```
+
+
+### Age, sex and region of the patients {#sec-rq1-who}
+
+**Patients aged 55 to 74 years are more than half of the patients served, and men are slightly more than half.** The shares of patients aged 55 to 64 and 65 to 74 years are `r N$age_5564$text` and `r N$age_6574$text`, respectively. Patients younger than 40 years make up `r N$age_u40$text`, while patients aged 75 years or more make up `r N$age_75$text` (@fig-a-year-age and @tbl-a-year-age-tab). Men make up `r N$male$text` of the patients. Men outnumber women in every age group from 40 to 74 years, while the counts for women and men are similar below 40 years and at 75 years or more (@fig-a-pyr, @fig-a-sex and @tbl-a-agesex-tab).
+
+```{r}
+#| label: fig-a-year-age
+#| fig-cap: "**Age composition of the patients served per year.** Unit: weighted unique patients. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 12
+#| fig-height: 5.5
+# Figure: Age composition of the patients served per year.
+# Reads A$year_age; writes outputs/tables/A4_year_age.csv.
+ya <- A$year_age |> mutate(ageband=factor(ageband,levels=ABLAB)) |> wcsv("A4_year_age")
+ggplot(ya, aes(yr, wt, fill=ageband)) + geom_col(width=.72, position="fill") +
+  scale_fill_manual(values=ABAND_COLS, name=NULL) + yrx() +
+  scale_y_continuous(labels=percent, expand=c(0,0)) + guides(fill=guide_legend(nrow=1)) +
+  labs(title="Age Composition of Chronic CHD Patients Served per Year · Unit: unique patients",
+       subtitle="Proportion of patients per age group each year. Burden concentrated in ages 55-74, with a rising share of elderly (75+) as the population ages.",
+       x=NULL, y="Proportion", caption=CAP) + th()
+```
+
+
+```{r}
+#| label: fig-a-pyr
+#| fig-cap: "**Age and sex of the patients served.** Unit: weighted unique patients. All patients of the cohort, 2017 to 2024. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 11
+#| fig-height: 5.5
+# Figure: Age and sex of the patients served.
+# Reads A$pyramid; writes outputs/tables/A5_pyramid.csv.
+py <- A$pyramid |> mutate(ageband=factor(ageband,levels=ABLAB), ws=ifelse(sex_lab=="Male",-wt,wt)) |> wcsv("A5_pyramid")
+mx<-max(py$wt)
+ggplot(py, aes(ws, ageband, fill=sex_lab)) + geom_col(width=.85) +
+  scale_fill_manual(values=c("Male"=NAVY,"Female"=AMBER), name=NULL) +
+  scale_x_continuous(labels=function(x) label_number(scale_cut=cut_short_scale())(abs(x)), limits=c(-mx,mx)) +
+  labs(title="Age-Sex Pyramid of Chronic CHD Patients Served · Unit: unique patients",
+       subtitle="Weighted unique patients. Chronic CHD is predominant in middle-aged males; females catch up at older ages (post-menopause).",
+       x="Patients (weighted)", y="Age group", caption=CAP) + th()
+```
+
+
+```{r}
+#| label: fig-a-sex
+#| fig-cap: "**Sex of the patients served.** Unit: weighted unique patients. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 10
+#| fig-height: 4
+# Figure: Sex of the patients served.
+# Reads A$sex_split; writes outputs/tables/A6_sex.csv.
+sx <- A$sex_split |> wcsv("A6_sex")
+ggplot(sx, aes(x=pct, y="", fill=sex_lab)) + geom_col(width=.5) +
+  geom_text(aes(label=paste0(sex_lab,": ",pc1(pct))), position=position_stack(vjust=.5), color="white", size=3.6, fontface="bold") +
+  scale_fill_manual(values=c("Male"=NAVY,"Female"=AMBER), guide="none") +
+  scale_x_continuous(labels=percent_format(scale=1), expand=c(0,0)) +
+  labs(title="Sex Composition of Chronic CHD Patients Served · Unit: unique patients",
+       subtitle=sprintf("Male:female ratio approximately %.1f : 1 among chronic CHD patients served.", sx$pct[sx$sex_lab=="Male"]/sx$pct[sx$sex_lab=="Female"]),
+       x="Proportion", y=NULL, caption=CAP) + th() + theme(axis.text.y=element_blank())
+```
+
+
+**Compared with all JKN members, the patients are much older, and Class III entitlement is less common among the patients.** Below 40 years, the shares are `r N$t1_u40$text` of patients and `r N$t1_u40_gen$text` of JKN members, compared with `r N$t1_5564$text` and `r N$t1_5564_gen$text`, respectively, at 55 to 64 years (@tbl-fz-t1). Class III entitlement applies to `r N$t1_c3$text` of patients, against `r N$t1_c3_gen$text` of members. The report uses an earlier calculation of the same data without recomputing the values.
+
+```{r}
+#| label: tbl-fz-t1
+#| tbl-cap: "Characteristics of the patients served by setting, against all JKN members. Unit: per cent of patients, weighted"
+# Table: Characteristics of the patients served by setting, against all JKN members, as printed in the earlier edition. Reads data/frozen/published_2026-07-03/table1.csv (copied from the earlier edition; the code that computed the table was not kept).
+fz_table("table1")
+```
+
+*Note.* The report uses an earlier calculation of the same data without recomputing the values. The columns cover 36,384 patients with outpatient claims, 14,458 with inpatient claims, 41,959 patients in all and 2,590,751 general members of the sample. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; chronic ischaemic heart disease (I20, I24, I25); weighted by PSTV15.
+
+
+**Java holds two thirds of the patients served, and three provinces of Java hold half.** Java accounts for `r N$isl_java$text` of patients, Sumatra for `r N$isl_sum$text` and the other four island groups together for `r N$isl_rest$text` (@fig-a-geo). West Java, East Java and Central Java account for `r N$prov3$text` of the patients, and West Java alone accounts for `r N$prov_wj$text` (@tbl-a-geo-prov). Patient counts follow the population of the islands, while the rates in @sec-rq7 show whether patients are served in proportion to members.
+
+```{r}
+#| label: fig-a-geo
+#| fig-cap: "**Patients served by island of residence.** Unit: weighted unique patients. The patients are those of the whole cohort, 2017 to 2024. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 11
+#| fig-height: 4.6
+# Figure: Patients served by island of residence.
+# Reads A$geo_island; writes outputs/tables/A7_geo_island.csv.
+gi <- A$geo_island |> mutate(island=fct_reorder(island,wt)) |> wcsv("A7_geo_island")
+ggplot(gi, aes(wt, island, fill=island)) + geom_col(width=.7) +
+  geom_text(aes(label=paste0(fmt(wt)," (",pc1(pct),")")), hjust=-0.04, size=3, color=NAVY2, fontface="bold") +
+  scale_fill_manual(values=ISL_COLS, guide="none") + scale_x_continuous(labels=label_number(scale_cut=cut_short_scale()), expand=expansion(mult=c(0,.24))) +
+  labs(title="Distribution of Chronic CHD Patients Served by Island · Unit: unique patients",
+       subtitle="Weighted unique patients. Absolute burden follows population (Java-Sumatra).", x="Patients (weighted)", y=NULL, caption=CAP) + th()
+```
+
+
+```{r}
+#| label: tbl-a-geo-prov
+#| tbl-cap: "The 15 provinces with the most patients served. Unit: weighted unique patients"
+# Table: The 15 provinces with the most patients served.
+# Reads A$geo_prov; writes outputs/tables/A7_geo_prov.csv.
+gp <- A$geo_prov |> filter(!is.na(prov_name)) |> select(Province=prov_name, Island=island, `Sample`=raw, `Weighted`=wt, `%`=pct) |> head(15) |> wcsv("A7_geo_prov")
+gt::gt(gp) |> gt::fmt_number(columns=c(Sample,Weighted),decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=Weighted, colors=scales::col_numeric(SEQ,domain=NULL)) |>
+gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+## RQ2: Where do the patients receive care? {#sec-rq2}
+
+### Primary care, hospital outpatient care and admissions {#sec-rq2-levels}
+
+**Most patients are seen only as hospital outpatients, and outpatient claims outnumber inpatient claims `r N$rj_ri$text` to 1.** Of patients, `r N$p_outonly$text` had no admission and `r N$p_inp$text` were ever admitted (@tbl-b-cov). Outpatient claims made up `r N$p_rj_claims$text` of weighted claims. Outpatient claims rose `r N$rj_fold$text`-fold from 2017 to 2024, compared with `r N$ri_fold$text`-fold for inpatient claims (@tbl-c-care and @fig-c-care-year). The share of outpatient claims is consistent with H2.
+
+```{r}
+#| label: tbl-b-cov
+#| tbl-cap: "Service pattern of the patients in hospital. Unit: unique patients"
+# Table: Service pattern of the patients in hospital.
+# Reads A$coverage; writes outputs/tables/B2_coverage.csv.
+cv <- A$coverage |> wcsv("B2_coverage")
+gt::gt(cv |> select(`Service pattern`=grpc, `Patients (sample)`=raw, `Patients (weighted)`=wt, `%`=pct)) |>
+gt::fmt_number(columns=2:3,decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=4, colors=scales::col_numeric(SEQ,domain=NULL)) |>
+gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+```{r}
+#| label: tbl-c-care
+#| tbl-cap: "Hospital claims by setting. Unit: weighted claims"
+# Table: Hospital claims by setting.
+# Reads A$care_level; writes outputs/tables/C1_care_level.csv.
+cl <- A$care_level |> mutate(level=ifelse(lvl=="RI","Inpatient","Outpatient"), pct=round(100*wt/sum(wt),1)) |> wcsv("C1_care_level")
+gt::gt(cl |> select(level, raw, wt, pct)) |> gt::cols_label(level="Service level", raw="Visits (sample)", wt="Visits (weighted)", pct="%") |>
+gt::fmt_number(columns=c(raw,wt),decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=pct, colors=scales::col_numeric(SEQ,domain=NULL)) |>
+gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+```{r}
+#| label: fig-c-care-year
+#| fig-cap: "**Outpatient and inpatient claims per year.** Unit: weighted claims. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 12
+#| fig-height: 5
+# Figure: Outpatient and inpatient claims per year.
+# Reads A$care_year; writes outputs/tables/C2_care_year.csv.
+cy2 <- A$care_year |> mutate(level=ifelse(lvl=="RI","Inpatient","Outpatient")) |> wcsv("C2_care_year")
+ggplot(cy2, aes(yr, wt, color=level)) + geom_line(linewidth=1) + geom_point(size=1.9) +
+  scale_color_manual(values=LVL_COLS, name=NULL) + yrx() +
+  scale_y_continuous(labels=label_number(scale_cut=cut_short_scale()), limits=c(0,NA), expand=expansion(mult=c(.02,.12))) +
+  guides(color=guide_legend(nrow=1)) +
+  labs(title="Volume of Chronic CHD Visits by Service Level per Year · Unit: visits",
+       subtitle="Weighted visits. Outpatient (regular check-ups, secondary prevention) grows fastest with accumulation of chronic patients.",
+       x=NULL, y="Visits (weighted)", caption=CAP) + th()
+```
+
+
+**Contacts in primary care coded with the disease are one in four of the hospital claims, and the contacts grew faster than the hospital claims.** The sample records `r N$fktp_1724$text` contacts in primary care coded I20, I24 or I25 from 2017 to 2024, compared with `r N$n_rows$text` hospital claims. Coded primary-care contacts rose `r N$fktp_fold$text`-fold from 2017 to 2024, against `r N$hosp_fold$text`-fold for hospital claims (@fig-b-fktp and @tbl-b-fktp-tab). Coded contacts may undercount primary care because the sample records only contacts with one of the codes.
+
+```{r}
+#| label: fig-b-fktp
+#| fig-cap: "**Primary-care contacts coded with chronic ischaemic heart disease per year.** Unit: contacts in the sample, not weighted. The contacts are those coded I20, I24 or I25 as the primary-care diagnosis. Source: BPJS Kesehatan Sample Data, regular sample, primary-care claims 2015-2024; diagnosis coded I20, I24 or I25; not weighted."
+#| fig-width: 12
+#| fig-height: 5
+# Figure: Primary-care contacts coded with chronic ischaemic heart disease per year.
+# Reads A$fktp_year, A$fktp_note, A$fktp_ihd; writes outputs/tables/B1_fktp_year.csv.
+fy <- A$fktp_year |> wcsv("B1_fktp_year")
+ggplot(fy, aes(yr, n)) + geom_col(width=.7, fill=GREEN) +
+  geom_text(aes(label=fmt(n)), vjust=-0.5, size=2.9, color=NAVY2, fontface="bold") +
+  yrx() + scale_y_continuous(limits=c(0,NA), expand=expansion(mult=c(0,.14))) +
+  labs(title="Chronic CHD (I20/24/25) Contacts at FKTP per Year · Unit: contacts (sample)",
+       subtitle=sprintf("Total %s FKTP contacts coded with chronic CHD I20/24/25 (2017-2024); for comparison, contacts for the broad ischaemic spectrum I20-I25 (including acute I21/I22) in FKTP = %s.", fmt(A$fktp_note$n), fmt(A$fktp_ihd$n)),
+       x=NULL, y="Chronic CHD FKTP contacts (sample)", caption=CAP) + th()
+```
+
+
+**Most patients return to hospital outpatient care, and six in ten patients are seen at least twice.** Of the patients, `r N$cas_rj1$text` had at least one hospital outpatient visit and `r N$cas_rj2$text` had two or more visits (@tbl-cascade). Of patients, `r N$rj6$text` had six or more outpatient visits and `r N$rj0$text` had none (@tbl-rj-int). An earlier calculation found a median gap of `r N$gap_med$text` days between visits, with `r N$gap_180$text` of gaps longer than 180 days (@tbl-fz-l4).
+
+```{r}
+#| label: fig-fz-l4
+#| fig-cap: "**Continuity of visits.** Unit: visits and patients. The values come from an earlier calculation of the same data and are not recomputed for this report. A gap is the number of days between successive hospital visits of a patient, and a disengaged patient has the last visit before 1 January 2024. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; chronic ischaemic heart disease (I20, I24, I25); weighted by PSTV15."
+# Figure: Continuity of visits, as printed in the earlier edition. Reads data/frozen/published_2026-07-03/L4_continuity.svg (copied from the earlier edition; the code that drew the figure was not kept).
+fz_fig("L4_continuity")
+```
+
+```{r}
+#| label: tbl-fz-l4
+#| tbl-cap: "Continuity of visits. Unit: visits and patients"
+# Table: Continuity of visits, as printed in the earlier edition. Reads data/frozen/published_2026-07-03/L4_continuity.csv (copied from the earlier edition; the code that computed the table was not kept).
+fz_table("L4_continuity")
+```
+
+*Note.* The report uses an earlier calculation of the same data without recomputing the values. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; chronic ischaemic heart disease (I20, I24, I25); weighted by PSTV15.
+
+
+```{r}
+#| label: tbl-cascade
+#| tbl-cap: "Cascade of care of the patients. Unit: patients, sample and weighted"
+# Table: Cascade of care of the patients. Reads A$cascade; writes outputs/tables/Z1_cascade.csv.
+cas <- A$cascade |> transmute(Step=c("Patients served in hospital","With at least one outpatient visit","With two or more outpatient visits","Ever admitted","With a revascularisation package"),
+  `Patients (sample)`=n_pts, `Patients (weighted)`=wt, `%`=pct) |> wcsv("Z1_cascade")
+gt::gt(cas) |> gt::fmt_number(columns=2:3,decimals=0,use_seps=TRUE) |> gt::data_color(columns=4, colors=scales::col_numeric(SEQ,domain=NULL)) |> gfmt()
+```
+
+*Note.* The steps overlap, so a patient can count in several steps. The counts cover hospital outpatient visits over the whole period. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+```{r}
+#| label: tbl-rj-int
+#| tbl-cap: "Patients by number of hospital outpatient visits. Unit: unique patients, weighted"
+# Table: Patients by number of hospital outpatient visits. Reads A$rj_intensity; writes outputs/tables/Z2_rj_intensity.csv.
+rji <- A$rj_intensity |> transmute(`Outpatient visits`=as.character(rjband), `Patients (sample)`=raw, `Patients (weighted)`=wt, `%`=pct) |> wcsv("Z2_rj_intensity")
+gt::gt(rji) |> gt::fmt_number(columns=2:3,decimals=0,use_seps=TRUE) |> gt::data_color(columns=4, colors=scales::col_numeric(SEQ,domain=NULL)) |> gfmt()
+```
+
+*Note.* Visit counts cover 2017 to 2024. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+### Severity, length of stay and hospital {#sec-rq2-hospital}
+
+**Half of the inpatient episodes are in the mild group of severity, and the share of the severe group rises with age.** Of the inpatient episodes, `r N$sev_mild$text` were in the mild group, `r N$sev_mod$text` in the moderate group and `r N$sev_sev$text` in the severe group (@fig-c-sev). The severe group accounts for `r N$sev_u40$text` of episodes among patients younger than 40 years and `r N$sev_75$text` among patients aged 75 years or more (@tbl-c-sev-age).
+
+```{r}
+#| label: fig-c-sev
+#| fig-cap: "**Severity group of the inpatient episodes.** Unit: inpatient episodes. The severity group is that of the INA-CBG casemix classification (FKL23). Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 11
+#| fig-height: 4.6
+# Figure: Severity group of the inpatient episodes.
+# Reads A$sev_fkl23; writes outputs/tables/C3_sev_fkl23.csv.
+sv <- A$sev_fkl23 |> mutate(pct=round(100*wt/sum(wt),1)) |> wcsv("C3_sev_fkl23")
+ggplot(sv, aes(x=pct, y="", fill=severity)) + geom_col(width=.5) +
+  geom_text(aes(label=ifelse(pct>=4,pc1(pct),"")), position=position_stack(vjust=.5), color="white", size=3.4, fontface="bold") +
+  scale_fill_manual(values=SEV_COLS, name=NULL) + scale_x_continuous(labels=percent_format(scale=1), expand=c(0,0)) +
+  guides(fill=guide_legend(nrow=1)) +
+  labs(title="Chronic CHD Inpatient Severity Level (FKL23) · Unit: inpatient episodes",
+       subtitle="INA-CBG severity level: 2=Mild, 3=Moderate, 4=Severe (value 1 = outpatient indicator, does not appear in inpatient).",
+       x="Proportion of episodes", y=NULL, caption=CAP) + th() + theme(axis.text.y=element_blank())
+```
+
+
+```{r}
+#| label: tbl-c-sev-age
+#| tbl-cap: "Severity group of the inpatient episodes by age group. Unit: inpatient episodes"
+# Table: Severity group of the inpatient episodes by age group.
+# Reads A$sev_age; writes outputs/tables/C3_sev_age.csv.
+sa <- A$sev_age |> mutate(ageband=factor(ageband,levels=ABLAB)) |> filter(!is.na(ageband)) |>
+  group_by(ageband) |> mutate(pct=round(100*wt/sum(wt),1)) |> ungroup() |> wcsv("C3_sev_age")
+saw <- sa |> select(ageband, severity, pct) |> tidyr::pivot_wider(names_from=severity, values_from=pct, values_fill=0) |> arrange(ageband)
+gt::gt(saw) |> gt::cols_label(ageband="Age group") |>
+gt::fmt_number(columns=-1,decimals=1) |> gt::sub_missing(missing_text="-") |>
+gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+**The median stay is three days, and the mean stay shortened slightly over the period.** The mean length of stay was `r N$los_mean$text` days and the median was `r N$los_med$text` days, with `r N$los_u40$text` days for patients younger than 40 years and `r N$los_75$text` days at 75 years or more (@fig-c-los-band). The mean fell from `r N$los17$text` days in 2017 to `r N$los24$text` days in 2024 (@fig-c-los-year-fig and @tbl-c-los-year). Angina pectoris episodes were shorter at `r N$los_ang$text` days, compared with `r N$los_i25$text` days for episodes with I25 (@tbl-c-los-type).
+
+```{r}
+#| label: fig-c-los-band
+#| fig-cap: "**Median length of stay by age group.** Unit: days, inpatient episodes. The bars show the median, and the whiskers show the first and third quartile. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 11
+#| fig-height: 5
+# Figure: Median length of stay by age group.
+# Reads A$los_band, A$los_overall; writes outputs/tables/C4_los_band.csv.
+lb <- A$los_band |> mutate(ageband=factor(ageband,levels=ABLAB)) |> filter(!is.na(ageband)) |> arrange(ageband) |> wcsv("C4_los_band")
+ggplot(lb, aes(ageband, median_los, fill=ageband)) + geom_col(width=.65) +
+  geom_errorbar(aes(ymin=q1, ymax=q3), width=.2, color=NAVY2) +
+  geom_text(aes(label=median_los), vjust=-0.6, size=3.2, color=NAVY2, fontface="bold") +
+  scale_fill_manual(values=ABAND_COLS, guide="none") +
+  scale_y_continuous(limits=c(0,NA), expand=expansion(mult=c(0,.14))) +
+  labs(title="Median Chronic CHD Inpatient Length of Stay (LOS) by Age Group · Unit: inpatient episodes",
+       subtitle=sprintf("Median (bar) with interquartile range (Q1-Q3), days. Overall median LOS %s days.", A$los_overall$median_los),
+       x=NULL, y="Median LOS (days)", caption=CAP) + th()
+```
+
+
+```{r}
+#| label: fig-c-los-year-fig
+#| fig-cap: "**Mean length of stay per year.** Unit: days, inpatient episodes. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 12
+#| fig-height: 5
+# Figure: Mean length of stay per year.
+# Reads A$los_year.
+lyf <- A$los_year |> filter(!is.na(mean_los))
+ggplot(lyf, aes(yr, mean_los)) +
+  geom_line(linewidth=1, color=TEAL) + geom_point(size=2.4, color=TEAL) +
+  geom_text(aes(label=sprintf("%.1f", mean_los)), vjust=-0.9, size=2.9, color=NAVY2, fontface="bold") +
+  yrx() + scale_y_continuous(limits=c(0,NA), expand=expansion(mult=c(0,.16))) +
+  labs(title="Mean Chronic CHD Inpatient Length of Stay (LOS) Trend per Year · Unit: inpatient episodes",
+       subtitle="Mean days per chronic CHD inpatient episode. Decrease from ~5 days (2017) to ~4 days indicates improved care efficiency (early discharge protocols, more standardised clinical management).",
+       x=NULL, y="Mean LOS (days)", caption=CAP) + th()
+```
+
+
+```{r}
+#| label: tbl-c-los-year
+#| tbl-cap: "Length of stay by year. Unit: inpatient episodes in the sample, days"
+# Table: Length of stay by year.
+# Reads A$los_year, A$los_type; writes outputs/tables/C4_los_year, C4_los_type.csv.
+ly <- A$los_year |> select(Year=yr, `Episodes (sample)`=n_inp, `Mean LOS`=mean_los, `Median LOS`=median_los) |> wcsv("C4_los_year")
+gt::gt(ly) |> gt::fmt_number(columns=2,decimals=0,use_seps=TRUE) |> gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+```{r}
+#| label: tbl-c-los-type
+#| tbl-cap: "Length of stay by type of ischaemic heart disease. Unit: inpatient episodes in the sample, days"
+# Table: Length of stay by type of ischaemic heart disease. Reads the objects of A named in the code; writes the csv named below.
+lt <- A$los_type |> select(Type=type, `Episodes (sample)`=n_inp, `Mean LOS`=mean_los, `Median LOS`=median_los) |> wcsv("C4_los_type")
+gt::gt(lt) |> gt::fmt_number(columns=2,decimals=0,use_seps=TRUE) |> gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+**Class B and Class C hospitals treat three quarters of the inpatient episodes, and public hospitals treat a little more than half.** Class B hospitals treated `r N$hosp_b$text` of the episodes, Class C hospitals `r N$hosp_c$text`, Class A hospitals `r N$hosp_a$text` and Class D hospitals `r N$hosp_d$text` (@fig-c-kelas). Public hospitals treated `r N$own_pub$text` of episodes and private hospitals `r N$own_priv$text` (@tbl-c-own). The most frequent diagnoses on the claims are I25 and heart failure (I50), followed by hypertensive heart disease (I11), angina (I20) and other acute ischaemic heart disease (I24) (@tbl-c-dx).
+
+```{r}
+#| label: fig-c-kelas
+#| fig-cap: "**Class of the hospital of the inpatient episodes.** Unit: weighted inpatient episodes. The class follows the type of the facility (FKL09). Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 11
+#| fig-height: 4.6
+# Figure: Class of the hospital of the inpatient episodes.
+# Reads A$kelas_rs; writes outputs/tables/C5_kelas_rs.csv.
+kr <- A$kelas_rs |> mutate(pct=round(100*wt/sum(wt),1), kelas_rs=fct_reorder(kelas_rs,wt)) |> wcsv("C5_kelas_rs")
+ggplot(kr, aes(wt, kelas_rs)) + geom_col(width=.65, fill=STEEL) +
+  geom_text(aes(label=paste0(fmt(wt)," (",pc1(pct),")")), hjust=-0.04, size=3, color=NAVY2, fontface="bold") +
+  scale_x_continuous(labels=label_number(scale_cut=cut_short_scale()), expand=expansion(mult=c(0,.26))) +
+  labs(title="Hospital Class for Chronic CHD Inpatient Care · Unit: inpatient episodes",
+       subtitle="Classification by facility type (FKL09). Chronic CHD tends to be treated in higher-class hospitals (A/B) with cardiology capacity.", x="Episodes (weighted)", y=NULL, caption=CAP) + th()
+```
+
+
+```{r}
+#| label: tbl-c-own
+#| tbl-cap: "Ownership of the hospital of the inpatient episodes. Unit: inpatient episodes"
+# Table: Ownership of the hospital of the inpatient episodes.
+# Reads A$ownership; writes outputs/tables/C5_ownership.csv.
+ow <- A$ownership |> mutate(pct=round(100*wt/sum(wt),1)) |> wcsv("C5_ownership")
+gt::gt(ow |> select(owner, raw, wt, pct)) |> gt::cols_label(owner="Hospital ownership", raw="Episodes (sample)", wt="Episodes (weighted)", pct="%") |>
+gt::fmt_number(columns=c(raw,wt),decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=pct, colors=scales::col_numeric(SEQ,domain=NULL)) |>
+gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+```{r}
+#| label: tbl-c-dx
+#| tbl-cap: "The 15 most frequent diagnoses on the claims. Unit: claims in the sample and weighted"
+# Table: The 15 most frequent diagnoses on the claims.
+# Reads A$dx_top; writes outputs/tables/C6_dx_top.csv.
+dx <- A$dx_top |> filter(nchar(icd3)==3) |> mutate(disease=icdname(icd3)) |> head(15) |> wcsv("C6_dx_top")
+gt::gt(dx |> select(icd3, disease, raw, wt)) |>
+  gt::cols_label(icd3="ICD-10", disease="Disease / condition", raw="Claims (sample)", wt="Claims (weighted)") |>
+gt::fmt_number(columns=c(raw,wt),decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=wt, colors=scales::col_numeric(SEQ,domain=NULL)) |>
+gfmt()
+```
+
+*Note.* The table uses the three-character code of the admission diagnosis. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+### Referral and the place of care {#sec-rq2-referral}
+
+**Hospitals are the referrer of most inpatient episodes, and a referral link from primary care is rarely recorded for admissions.** Another hospital referred `r N$ref_hosp$text` of the inpatient episodes with a known referrer, and a primary-care centre (Puskesmas) referred `r N$ref_pusk$text` (@fig-d-ref). The primary care referral link (FKP02) was recorded on `r N$ref_link24$text` of hospital claims in 2024, compared with `r N$ref_link18$text` in 2018 (@fig-d-reftrend). An earlier calculation found the link on `r N$fz_in_lo$text` to `r N$fz_in_hi$text` of inpatient claims each year from 2018 to 2023 and on `r N$fz_out_lo$text` to `r N$fz_out_hi$text` of outpatient claims (@tbl-fz-l3). The pattern fits an elective pathway for outpatient care and a direct pathway for admissions.
+
+```{r}
+#| label: fig-fz-l3
+#| fig-cap: "**Referral link of primary care (FKP02) by year and setting.** Unit: episodes. The values come from an earlier calculation of the same data and are not recomputed for this report. The link was filled in from about 2018 to 2023. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; chronic ischaemic heart disease (I20, I24, I25); weighted by PSTV15."
+# Figure: Referral link of primary care (FKP02) by year and setting, as printed in the earlier edition. Reads data/frozen/published_2026-07-03/L3_fkp02_gate.svg (copied from the earlier edition; the code that drew the figure was not kept).
+fz_fig("L3_fkp02_gate")
+```
+
+```{r}
+#| label: tbl-fz-l3
+#| tbl-cap: "Referral link of primary care (FKP02) by year and setting. Unit: episodes"
+# Table: Referral link of primary care (FKP02) by year and setting, as printed in the earlier edition. Reads data/frozen/published_2026-07-03/L3_fkp02_gate.csv (copied from the earlier edition; the code that computed the table was not kept).
+fz_table("L3_fkp02_gate")
+```
+
+*Note.* The report uses an earlier calculation of the same data without recomputing the values. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; chronic ischaemic heart disease (I20, I24, I25); weighted by PSTV15.
+
+
+```{r}
+#| label: fig-d-ref
+#| fig-cap: "**Type of the referring facility of the inpatient episodes.** Unit: inpatient episodes in the sample, per cent. Episodes with a known referrer, 2015 to 2024. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; inpatient claims coded I20, I24 or I25 with a known referrer; not weighted."
+#| fig-width: 11
+#| fig-height: 4.6
+# Figure: Type of the referring facility of the inpatient episodes.
+# Reads A$referrer_type; writes outputs/tables/D1_referrer_type.csv.
+rt <- A$referrer_type |> filter(raw>0) |> sdc_fold("raw", "perujuk", "pct") |> mutate(perujuk=fct_reorder(perujuk,raw)) |> head(8) |> wcsv("D1_referrer_type")   # rule of 10: types under 10 fold into the smallest larger type (R/sdc.R)
+ggplot(rt, aes(raw, perujuk, fill=perujuk)) + geom_col(width=.68) +
+  geom_text(aes(label=paste0(fmt(raw)," (",pc1(pct),")")), hjust=-0.04, size=3, color=NAVY2, fontface="bold") +
+  scale_fill_manual(values=setNames(ARCBR[seq_len(nrow(rt))], rev(levels(rt$perujuk)[levels(rt$perujuk) %in% rt$perujuk])), guide="none") +
+  scale_x_continuous(labels=label_number(scale_cut=cut_short_scale()), expand=expansion(mult=c(0,.22))) +
+  labs(title="Type of Referring Facility for Chronic CHD Inpatient Care (FKL28) · Unit: inpatient episodes",
+       subtitle="Facility referring chronic CHD patients to hospital care. Puskesmas & other hospitals = tiered pathway.",
+       x="Inpatient episodes (sample)", y=NULL, caption=CAP) + th()
+```
+
+
+```{r}
+#| label: fig-d-reftrend
+#| fig-cap: "**Hospital claims with a referral link from primary care per year.** Unit: per cent of claims. The link is the field FKP02; the field is empty in 2015 and 2016. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; hospital claims coded I20, I24 or I25; not weighted."
+#| fig-width: 12
+#| fig-height: 4.6
+# Figure: Hospital claims with a referral link from primary care per year.
+# Reads A$referral_rate_year; writes outputs/tables/D3_referral_rate.csv.
+rr <- A$referral_rate_year |> filter(!is.na(pct_via_fktp)) |> wcsv("D3_referral_rate")
+ggplot(rr, aes(yr, pct_via_fktp)) + geom_line(linewidth=1, color=TEAL) + geom_point(size=2.1, color=TEAL) +
+  geom_text(aes(label=pc1(pct_via_fktp)), vjust=-0.9, size=2.9, color=NAVY2, fontface="bold") +
+  yrx() + scale_y_continuous(limits=c(0,NA), expand=expansion(mult=c(0,.16))) +
+  labs(title="Chronic CHD Claims with FKTP Referral Link (FKP02) per Year · Unit: claims",
+       subtitle="Only partially populated (~2018-2023); some chronic CHD claims enter via tiered referral, some via IGD during exacerbation.",
+       x=NULL, y="% of claims with FKTP link", caption=CAP) + th()
+```
+
+
+**Most inpatient episodes occur in the district of the referring facility, and most members are registered in the district of residence.** The referring and admitting facilities are in the same district for `r N$geo_same$text` of the episodes, in different districts within one province for `r N$geo_cross_kab$text` and in different provinces for `r N$geo_cross_prov$text` (@tbl-d-geo). Of all regular-sample members, `r N$mf_kab$text` are registered at a primary-care facility in the district of residence and `r N$mf_prov$text` in the province (@tbl-e-mf).
+
+```{r}
+#| label: tbl-d-geo
+#| tbl-cap: "Referral geography of the inpatient episodes. Unit: inpatient episodes in the sample"
+# Table: Referral geography of the inpatient episodes.
+# Reads A$referral_geo; writes outputs/tables/D2_referral_geo, D2_referral_geo_tab.csv.
+rg <- A$referral_geo |> mutate(pct_same=round(100*same_kab/tot,1), pct_cross_kab=round(100*cross_kab/tot,1), pct_cross_prov=round(100*cross_prov/tot,1)) |> wcsv("D2_referral_geo")
+rgl <- data.frame(Category=c("Within same district/city","Cross-district/city (within province)","Cross-province"),
+  `Episodes (sample)`=c(rg$same_kab, rg$cross_kab, rg$cross_prov),
+  `%`=c(rg$pct_same, rg$pct_cross_kab, rg$pct_cross_prov), check.names=FALSE) |> wcsv("D2_referral_geo_tab")
+gt::gt(rgl) |> gt::fmt_number(columns=2,decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=3, colors=scales::col_numeric(SEQ,domain=NULL)) |>
+gfmt()
+```
+
+*Note.* The table compares the admitting and referring facilities by district and province. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; inpatient claims coded I20, I24 or I25 with a known referring facility; not weighted.
+
+
+```{r}
+#| label: tbl-e-mf
+#| tbl-cap: "Match of the registered facility with the residence of the member. Unit: members of the regular sample"
+# Table: Match of the registered facility with the residence of the member.
+# Reads A$mf_geo; writes outputs/tables/E1_mf_geo, E1_mf_geo_tab.csv.
+mf <- A$mf_geo |> wcsv("E1_mf_geo")
+mfl <- data.frame(Indicator=c("Members with registered facility in province of residence","Members with registered facility in district of residence"),
+  `%`=c(mf$same_prov, mf$same_kab), check.names=FALSE) |> wcsv("E1_mf_geo_tab")
+gt::gt(mfl) |> gt::data_color(columns=2, colors=scales::col_numeric(SEQ,domain=NULL)) |>
+gfmt()
+```
+
+*Note.* The denominator includes only members with complete data on residence and registered facility. *Source:* BPJS Kesehatan Sample Data, regular sample, membership file; all members with complete data; not weighted.
+
+
+## RQ3: How do the patients fare in hospital? {#sec-rq3}
+
+### Case fatality and death within 30 days {#sec-rq3-cfr}
+
+**About one inpatient episode in twenty ends in death in hospital, and the share rises with age and severity.** Case fatality was `r N$cfr_all$text` overall (`r N$deaths_all$text` deaths in `r N$n_inp$text` episodes) and `r N$cfr24$text` in 2024. The case fatality rose from `r N$cfr_u40$text` in patients younger than 40 years and `r N$cfr_4054$text` in patients aged 40 to 54 years to `r N$cfr_75$text` at 75 years or more (@fig-f-cfr-age). The case fatality was `r N$cfr_mild$text` in the mild group, `r N$cfr_mod$text` in the moderate group and `r N$cfr_sev$text` in the severe group (@fig-f-cfr-sev), in line with H4. Case fatality was `r N$cfr_f$text` for women and `r N$cfr_m$text` for men (@tbl-f-cfr-sex). Annual case fatality varied between `r N$cfr_year_lo$text` and `r N$cfr_year_hi$text` without a trend (@fig-f-cfr-year).
+
+```{r}
+#| label: fig-f-cfr-age
+#| fig-cap: "**Case fatality of the inpatient episodes by age group.** Unit: per cent of inpatient episodes. The case fatality is the share of inpatient episodes with a discharge status of death, and deaths after discharge are not recorded. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 12
+#| fig-height: 5
+# Figure: Case fatality of the inpatient episodes by age group.
+# Reads A$cfr_age, A$cfr_overall; writes outputs/tables/F1_cfr_age.csv.
+ca <- A$cfr_age |> mutate(ageband=factor(ageband,levels=ABLAB)) |> filter(!is.na(ageband)) |> arrange(ageband) |> wcsv("F1_cfr_age")
+co_all <- A$cfr_overall
+ggplot(ca, aes(ageband, cfr_pct)) + geom_col(width=.7, fill=RED) +
+  geom_text(aes(label=pc1(cfr_pct)), vjust=-0.4, size=3.2, color=NAVY2, fontface="bold") +
+  scale_y_continuous(limits=c(0,NA), expand=expansion(mult=c(0,.16))) +
+  labs(title="Chronic CHD Inpatient Case Fatality Rate (CFR) by Age · Unit: inpatient episodes",
+       subtitle=sprintf("Overall CFR %s (%s in-hospital deaths out of %s inpatient episodes). Increases sharply at older ages.",
+        pc2(co_all$cfr_pct), fmt(co_all$deaths), fmt(co_all$n_inp)),
+       x="Age group", y="In-hospital CFR (%)", caption=CAP) + th()
+```
+
+
+```{r}
+#| label: fig-f-cfr-sev
+#| fig-cap: "**Case fatality of the inpatient episodes by severity group.** Unit: per cent of inpatient episodes. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 11
+#| fig-height: 4.4
+# Figure: Case fatality of the inpatient episodes by severity group.
+# Reads A$cfr_sev; writes outputs/tables/F2_cfr_sev.csv.
+cvv <- A$cfr_sev |> mutate(severity=factor(severity,levels=c("2 Mild","3 Moderate","4 Severe","9 Other"))) |> filter(!is.na(severity)) |> wcsv("F2_cfr_sev")
+ggplot(cvv, aes(severity, cfr_pct, fill=severity)) + geom_col(width=.6) +
+  geom_text(aes(label=pc1(cfr_pct)), vjust=-0.4, size=3.2, color=NAVY2, fontface="bold") +
+  scale_fill_manual(values=SEV_COLS, guide="none") +
+  scale_y_continuous(limits=c(0,NA), expand=expansion(mult=c(0,.16))) +
+  labs(title="Chronic CHD Inpatient CFR by Severity Level (FKL23) · Unit: inpatient episodes",
+       subtitle="Fatality gradient follows INA-CBG severity, internal coding validation.",
+       x="Severity level (FKL23)", y="CFR (%)", caption=CAP) + th()
+```
+
+
+```{r}
+#| label: tbl-f-cfr-sex
+#| tbl-cap: "Case fatality by sex. Unit: inpatient episodes"
+# Table: Case fatality by sex.
+# Reads A$cfr_sex, A$cfr_type; writes outputs/tables/F1_cfr_sex, F1_cfr_type.csv.
+cs <- A$cfr_sex |> wcsv("F1_cfr_sex")
+gt::gt(cs) |> gt::cols_label(sex_lab="Sex", n_inp="Inpatient episodes", deaths="Deaths", cfr_pct="CFR (%)") |>
+gt::fmt_number(columns=c(n_inp,deaths),decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=cfr_pct, colors=scales::col_numeric(SEQ_R,domain=NULL)) |>
+gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+```{r}
+#| label: tbl-f-cfr-type
+#| tbl-cap: "Case fatality by type of ischaemic heart disease. Unit: inpatient episodes"
+# Table: Case fatality by type of ischaemic heart disease. Reads the objects of A named in the code; writes the csv named below.
+ct <- A$cfr_type |> wcsv("F1_cfr_type")
+gt::gt(ct) |> gt::cols_label(type="Type", n_inp="Inpatient episodes", deaths="Deaths", cfr_pct="CFR (%)") |>
+gt::fmt_number(columns=c(n_inp,deaths),decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=cfr_pct, colors=scales::col_numeric(SEQ_R,domain=NULL)) |>
+gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+```{r}
+#| label: fig-f-cfr-year
+#| fig-cap: "**Case fatality of the inpatient episodes per year.** Unit: per cent of inpatient episodes. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 12
+#| fig-height: 5
+# Figure: Case fatality of the inpatient episodes per year.
+# Reads A$cfr_year; writes outputs/tables/F4_cfr_year.csv.
+cyr <- A$cfr_year |> wcsv("F4_cfr_year")
+ggplot(cyr, aes(yr, cfr_pct)) + geom_line(linewidth=1, color=RED) + geom_point(size=2.2, color=RED) +
+  geom_text(aes(label=pc1(cfr_pct)), vjust=-0.9, size=2.9, color=NAVY2, fontface="bold") +
+  yrx() + scale_y_continuous(limits=c(0,NA), expand=expansion(mult=c(0,.16))) +
+  labs(title="Chronic CHD Inpatient CFR Trend per Year · Unit: inpatient episodes",
+       subtitle="In-hospital deaths per 100 inpatient episodes. Decline indicates improvement in acute management & reperfusion.",
+       x=NULL, y="CFR (%)", caption=CAP) + th()
+```
+
+
+**The proxy of death within 30 days of the stay is `r N$m30$text`, close to the case fatality, because nearly all deaths in hospital occur within 30 days.** The proxy rises from `r N$m30_u40$text` in patients younger than 40 years to `r N$m30_75$text` at 75 years or more (@fig-f-m30-age and @tbl-f-m30-tab). The proxy cannot be compared with the OECD's 30-day mortality, because the OECD indicator covers admissions for acute myocardial infarction among patients aged 45 years or more and counts post-discharge deaths in the linked version [@oecd2023].
+
+```{r}
+#| label: fig-f-m30-age
+#| fig-cap: "**Death in hospital within 30 days of the stay by age group.** Unit: per cent of inpatient episodes. The proxy counts deaths in hospital of stays of 0 to 30 days and omits deaths after discharge; the proxy is not the age-standardised indicator of the OECD. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 12
+#| fig-height: 5
+# Figure: Death in hospital within 30 days of the stay by age group.
+# Reads A$mort30, A$mort30_age; writes outputs/tables/F3_mort30_age.csv.
+m30 <- A$mort30; ma <- A$mort30_age |> mutate(ageband=factor(ageband,levels=ABLAB)) |> filter(!is.na(ageband)) |> arrange(ageband) |> wcsv("F3_mort30_age")
+ggplot(ma, aes(ageband, m30_pct)) + geom_col(width=.7, fill=NAVY) +
+  geom_text(aes(label=pc1(m30_pct)), vjust=-0.4, size=3.2, color=NAVY2, fontface="bold") +
+  scale_y_continuous(limits=c(0,NA), expand=expansion(mult=c(0,.16))) +
+  labs(title="In-Hospital Death within 30 Days of Stay for Chronic CHD by Age (proxy, not OECD age-sex-standardised) · Unit: inpatient episodes",
+       subtitle=sprintf("Overall %s (%s deaths <=30 days out of %s episodes). Steep age gradient, characteristic of ischaemic heart disease. Not directly compared with OECD.", pc2(m30$m30_pct), fmt(m30$d30), fmt(m30$n_inp)),
+       x="Age group", y="30-day in-hospital mortality (%)", caption=CAP) + th()
+```
+
+
+```{r}
+#| label: tbl-f-m30-tab
+#| tbl-cap: "Death in hospital within 30 days of the stay by age group. Unit: inpatient episodes"
+# Table: Death in hospital within 30 days of the stay by age group.
+# Reads A$mort30_sex; writes outputs/tables/F3_mort30_age_tab, F3_mort30_sex.csv.
+mat <- ma |> select(`Age group`=ageband, `Inpatient episodes`=n_inp, `Deaths <=30 days`=d30, `30-day mortality (%)`=m30_pct) |> wcsv("F3_mort30_age_tab")
+gt::gt(mat) |> gt::fmt_number(columns=2:3,decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=4, colors=scales::col_numeric(SEQ_R,domain=NULL)) |>
+gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+```{r}
+#| label: tbl-f-m30-sex
+#| tbl-cap: "Death in hospital within 30 days of the stay by sex. Unit: inpatient episodes"
+# Table: Death in hospital within 30 days of the stay by sex. Reads the objects of A named in the code; writes the csv named below.
+ms <- A$mort30_sex |> select(`Sex`=sex_lab, `Inpatient episodes`=n_inp, `Deaths <=30 days`=d30, `30-day mortality (%)`=m30_pct) |> wcsv("F3_mort30_sex")
+gt::gt(ms) |> gt::fmt_number(columns=2:3,decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=4, colors=scales::col_numeric(SEQ_R,domain=NULL)) |>
+gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+### Readmission and recorded deaths {#sec-rq3-readmit}
+
+**One discharge in twenty is followed by a readmission with the disease within 30 days, and one in ten within 90 days.** The share of readmission was `r N$re30$text` within 30 days and `r N$re90$text` within 90 days of `r N$n_inp$text` discharges (@tbl-f-readmit). Only readmissions coded with the disease count, so the shares are lower bounds for readmission for any cause. The membership file records deaths for `r N$mort_n$text` of the `r N$n_cohort$text` patients (`r N$mort_pct$text`), an undercount of deaths (@tbl-f-mort).
+
+```{r}
+#| label: tbl-f-readmit
+#| tbl-cap: "Readmission with the disease within 30 and 90 days of discharge. Unit: per cent of inpatient discharges"
+# Table: Readmission with the disease within 30 and 90 days of discharge.
+# Reads A$readmit, A$mort_overall; writes outputs/tables/F5_readmit, F5_readmit_tab, F5_mort_overall.csv.
+rd <- A$readmit |> wcsv("F5_readmit")
+rdl <- data.frame(Indicator=c("30-day inpatient readmission","90-day inpatient readmission"),
+  `%`=c(rd$readmit30_pct, rd$readmit90_pct), check.names=FALSE) |> wcsv("F5_readmit_tab")
+gt::gt(rdl) |> gt::data_color(columns=2, colors=scales::col_numeric(SEQ,domain=NULL)) |>
+gfmt()
+```
+
+*Note.* Only readmissions coded with the disease count. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+```{r}
+#| label: tbl-f-mort
+#| tbl-cap: "Deaths of the patients recorded in the membership file. Unit: patients"
+# Table: Deaths of the patients recorded in the membership file. Reads the objects of A named in the code; writes the csv named below.
+mo <- A$mort_overall
+mol <- data.frame(Indicator=c("Chronic CHD patients (sample)","Recorded deaths (PSTV18, sample)","Deaths (weighted)","Recorded crude mortality (%)"),
+  Value=c(fmt(mo$n_pts), fmt(mo$deaths_pstv18), fmt(mo$deaths_pstv18_wt), pc1(mo$crude_pct))) |> wcsv("F5_mort_overall")
+gt::gt(mol) |> gfmt()
+```
+
+*Note.* Only some membership records include the year of death, so recorded mortality is an undercount. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+### Sensitivity of the case definition {#sec-rq3-sens}
+
+**Episodes with the disease only as a secondary diagnosis raise the pooled case fatality. Fatality is lower in the admission diagnosis pathway.** Of the inpatient episodes, `r N$path1_n$text` had the disease as the admission diagnosis and `r N$path2_n$text` had the disease as a secondary diagnosis only (@fig-s-pathway and @tbl-s-pathway-tab). Case fatality was `r N$path1_cfr$text` in the admission diagnosis pathway and `r N$path2_cfr$text` in the secondary diagnosis pathway, against the pooled case fatality of `r N$cfr_all$text` (@fig-s-cfr-pathway and @tbl-s-cfr-pathway-tab). Deaths in the secondary diagnosis pathway may follow the primary condition of admission. The claims cannot show the cause of death. The two pathways agree on the burden of patients and differ on fatality, as H4 expected.
+
+```{r}
+#| label: fig-s-pathway
+#| fig-cap: "**Inpatient episodes by the diagnosis that qualified the claim.** Unit: inpatient episodes in the sample. The pathway is the primary diagnosis (admission diagnosis) or the secondary diagnosis only. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 12
+#| fig-height: 4.6
+# Figure: Inpatient episodes by the diagnosis that qualified the claim.
+# Reads A$sens_pathway; writes outputs/tables/S1_sens_pathway.csv.
+sp3 <- A$sens_pathway |> mutate(jalur=factor(jalur, levels=rev(jalur))) |> wcsv("S1_sens_pathway")
+ggplot(sp3, aes(n_ri, jalur, fill=jalur)) + geom_col(width=.62) +
+  geom_text(aes(label=fmt(n_ri)), hjust=-0.05, size=3, color=INKLAB, fontface="bold") +
+  scale_fill_manual(values=setNames(c(NAVY,BLUE,GREY), levels(sp3$jalur)), guide="none") +
+  scale_x_continuous(labels=label_number(scale_cut=cut_short_scale()), expand=expansion(mult=c(0,.22))) +
+  labs(title="Chronic CHD Inpatient Episodes by Diagnosis Pathway (sample) · Unit: inpatient episodes",
+       subtitle="FKL15A (primary) + SDX (secondary) = cohort. Administrative Z09 excluded.",
+       x="Inpatient episodes (sample)", y=NULL, caption=CAP) + th()
+```
+
+
+```{r}
+#| label: fig-s-cfr-pathway
+#| fig-cap: "**Case fatality by the diagnosis that qualified the claim.** Unit: per cent of inpatient episodes. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 11
+#| fig-height: 4.2
+# Figure: Case fatality by the diagnosis that qualified the claim.
+# Reads A$cfr_pathway, A$cfr_overall; writes outputs/tables/S2_cfr_pathway.csv.
+cp <- A$cfr_pathway |> mutate(jalur=factor(jalur, levels=rev(jalur))) |> wcsv("S2_cfr_pathway")
+ggplot(cp, aes(cfr_pct, jalur, fill=jalur)) + geom_col(width=.55) +
+  geom_text(aes(label=paste0(pc2(cfr_pct)," (",fmt(deaths),"/",fmt(n_inp),")")), hjust=-0.04, size=3.2, color=NAVY2, fontface="bold") +
+  scale_fill_manual(values=c("Chronic CHD, primary diagnosis (FKL15A I20/24/25)"=BLUE,"Chronic CHD as secondary diagnosis only (SDX)"=RED), guide="none") +
+  scale_x_continuous(labels=function(x) paste0(x,"%"), expand=expansion(mult=c(0,.45))) +
+  labs(title="Chronic CHD Inpatient CFR by Case Definition Pathway (primary vs SDX-secondary) · Unit: inpatient episodes",
+       subtitle=sprintf("CFR for chronic CHD PRIMARY diagnosis pathway = %s (clinically clean); chronic CHD-only SDX-secondary pathway = %s; combined = %s. In the SDX pathway, death is often driven by the primary condition (not CHD), thus raising the combined CFR.",
+        pc2(cp$cfr_pct[cp$jalur=="Chronic CHD, primary diagnosis (FKL15A I20/24/25)"]),
+        pc2(cp$cfr_pct[cp$jalur=="Chronic CHD as secondary diagnosis only (SDX)"]),
+        pc2(A$cfr_overall$cfr_pct)),
+       x="In-hospital CFR (%)", y=NULL, caption=CAP) + th()
+```
+
+
+## RQ4: Which other diseases do the patients carry? {#sec-rq4}
+
+**Hypertension, heart failure and diabetes are the three most common other diagnoses, and six patients in ten carry two or more of five conditions.** Hypertension was recorded for `r N$co_ht$text` of the patients, heart failure for `r N$co_hf$text` and diabetes for `r N$co_dm$text` (@fig-g-comorb and @tbl-g-comorb-tab). Dyslipidaemia was recorded for `r N$co_dys$text`, stroke for `r N$co_stroke$text`, chronic kidney disease for `r N$co_ckd$text` and acute myocardial infarction for `r N$co_ami$text`. Of patients, `r N$cc0$text` have none of the five counted conditions, `r N$cc1$text` have one, `r N$cc2$text` have two and `r N$cc3$text` have three or more (@fig-g-count and @tbl-g-count-tab).
+
+```{r}
+#| label: fig-g-comorb
+#| fig-cap: "**Other diseases of the patients.** Unit: per cent of patients. The conditions are recognised from the admission diagnosis and the secondary diagnoses of any hospital claim, 2015 to 2024. Source: BPJS Kesehatan Sample Data, regular sample, hospital claims 2015-2024 of the cohort patients; weighted by PSTV15 for the cohort."
+#| fig-width: 12
+#| fig-height: 5
+# Figure: Other diseases of the patients.
+# Reads A$comorbid; writes outputs/tables/G1_comorbid.csv.
+cb <- A$comorbid |> mutate(komorbid=fct_reorder(komorbid,n_pts)) |> wcsv("G1_comorbid")
+ggplot(cb, aes(pct, komorbid, fill=komorbid)) + geom_col(width=.72) +
+  geom_text(aes(label=paste0(pc1(pct)," (",fmt(n_pts),")")), hjust=-0.03, size=3, color=NAVY2, fontface="bold") +
+  scale_fill_manual(values=setNames(rep(ARCBR,3)[seq_len(nrow(cb))], levels(cb$komorbid)), guide="none") +
+  scale_x_continuous(labels=percent_format(scale=1), expand=expansion(mult=c(0,.2)), limits=c(0,NA)) +
+  labs(title="Cardiometabolic Comorbidities in Chronic CHD Patients (FKL15A + SDX) · Unit: unique patients",
+       subtitle="Percentage of chronic CHD patients with comorbid diagnoses across all hospital claims 2015-2024 (scope: any claim; lower bound due to secondary coding).",
+       x="% of chronic CHD patients", y=NULL, caption=CAP) + th()
+```
+
+
+```{r}
+#| label: fig-g-count
+#| fig-cap: "**Number of other diseases per patient.** Unit: per cent of patients. The count covers five conditions: diabetes, hypertension, chronic kidney disease, heart failure and dyslipidaemia. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 10
+#| fig-height: 4.4
+# Figure: Number of other diseases per patient.
+# Reads A$comorbid_count (recomputed from the raw hospital rows in R/02_corrections.R); writes outputs/tables/G2_comorbid_count.csv.
+cc <- A$comorbid_count |> mutate(n_komorbid=factor(n_komorbid,levels=c("0","1","2","3+"))) |> wcsv("G2_comorbid_count")
+ggplot(cc, aes(n_komorbid, pct, fill=n_komorbid)) + geom_col(width=.65) +
+  geom_text(aes(label=paste0(pc1(pct))), vjust=-0.4, size=3.2, color=NAVY2, fontface="bold") +
+  scale_fill_manual(values=c("0"=GREEN,"1"=AMBER,"2"=ORANGE,"3+"=RED), guide="none") +
+  scale_y_continuous(limits=c(0,NA), expand=expansion(mult=c(0,.16))) +
+  labs(title="Number of Cardiometabolic Comorbidities per Chronic CHD Patient · Unit: unique patients",
+       subtitle=sprintf("Calculated from 5 core conditions (diabetes, hypertension, CKD, heart failure, dyslipidaemia); %s of chronic CHD patients carry at least one.", pc1(100-cc$pct[cc$n_komorbid=="0"])),
+       x="Number of comorbidities", y="% of patients", caption=CAP) + th()
+```
+
+
+## RQ5: How many admissions include a revascularisation? {#sec-rq5}
+
+### Level and trend {#sec-rq5-level}
+
+**One inpatient episode in ten includes a revascularisation, almost always a percutaneous coronary intervention.** Of `r N$n_inp$text` episodes, `r N$revasc_all$text` included a revascularisation, almost all of them percutaneous coronary interventions, with `r N$cabg$text` bypass surgery episodes (@tbl-star-rv). Diagnostic catheterisation was recorded in `r N$cath$text` episodes and intensive care in `r N$icu$text`. Bypass surgery and intensive care are recognised from the text of the package, so the two counts show only how rarely package descriptions use those terms. The share rose from `r N$rv17$text` in 2017 to `r N$rv_max$text` in 2021 and was `r N$rv24$text` in 2024 (@fig-star-rv-year and @tbl-star-rv-year-tab).
+
+```{r}
+#| label: tbl-star-rv
+#| tbl-cap: "Inpatient episodes with a revascularisation, a catheterisation or intensive care. Unit: inpatient episodes in the sample"
+# Table: Inpatient episodes by procedure recognised from the package. Reads A$revasc_overall; writes outputs/tables/X0_revasc_overall.csv.
+rv <- A$revasc_overall
+rvt <- data.frame(Indicator=c("Inpatient episodes","Percutaneous coronary intervention","Bypass surgery","Revascularisation (either)","Diagnostic catheterisation","Intensive care"),
+  Episodes=c(rv$n_inp, rv$pci, rv$cabg, rv$pci+rv$cabg, rv$cath, rv$icu), `% of episodes`=c(100, rv$pci_pct, rv$cabg_pct, rv$revasc_pct, rv$cath_pct, round(100*rv$icu/rv$n_inp,1)), check.names=FALSE) |> wcsv("X0_revasc_overall")
+# rule of 10: bypass surgery under 10 is shown as <10, and the PCI and either rows are withheld because each reveals it by
+# subtraction (the cost table prints the episodes with a revascularisation)
+rvd <- rvt; rvd$Episodes <- formatC(rvd$Episodes, format = "d", big.mark = ","); rvd$`% of episodes` <- formatC(rvd$`% of episodes`, format = "f", digits = 2)
+if (rv$cabg > 0 && rv$cabg < 10) {
+  rvd[rvd$Indicator == "Bypass surgery", c("Episodes", "% of episodes")] <- list("<10", "n<10")
+  rvd[rvd$Indicator %in% c("Percutaneous coronary intervention", "Revascularisation (either)"), c("Episodes", "% of episodes")] <- list("withheld", "withheld")
+}
+gt::gt(rvd) |> gfmt()
+```
+
+*Note.* The procedures are recognised from the text of the INA-CBG package, so the counts are lower bounds. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+```{r}
+#| label: fig-star-rv-year
+#| fig-cap: "**Share of inpatient episodes with a revascularisation per year.** Unit: per cent of inpatient episodes. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 12
+#| fig-height: 5
+# Figure: Share of inpatient episodes with a revascularisation per year.
+# Reads A$revasc_year; writes outputs/tables/X1_revasc_year.csv.
+rvy <- A$revasc_year |> wcsv("X1_revasc_year")
+ggplot(rvy, aes(yr, revasc_pct)) + geom_line(linewidth=1, color=PURPLE) + geom_point(size=2.2, color=PURPLE) +
+  geom_text(aes(label=pc1(revasc_pct)), vjust=-0.9, size=2.9, color=NAVY2, fontface="bold") +
+  yrx() + scale_y_continuous(limits=c(0,NA), expand=expansion(mult=c(0,.16))) +
+  labs(title="Chronic CHD Revascularisation Rate (PCI/CABG) in Inpatient Episodes per Year · Unit: inpatient episodes",
+       subtitle="% of chronic CHD inpatient episodes with PCI or CABG (via INA-CBG). Rising trend signals cath-lab expansion, but still low.",
+       x=NULL, y="% of episodes with revascularisation", caption=CAP) + th()
+```
+
+
+### Age, region and segment {#sec-rq5-access}
+
+**The share of revascularisation falls at older ages, in the eastern islands and in the subsidised segments.** The share was `r N$rv_4054$text` at 40 to 54 years and `r N$rv_75$text` at 75 years or more (@fig-star-rv-age). Island shares were `r N$rv_bali$text` in Bali and Nusa Tenggara and `r N$rv_java$text` in Java, compared with `r N$rv_sul$text` in Sulawesi and `r N$rv_mal$text` in Maluku and Papua (@fig-star-rv-equity). The share was `r N$rv_nonpbi$text` of episodes among members outside the subsidised segments and `r N$rv_pbi$text` of episodes among subsidised members (@tbl-star-rv-seg-tab). The pattern agrees with H6 and with the geographic distribution of catheterisation laboratories in Indonesia [@dakota2026].
+
+```{r}
+#| label: fig-star-rv-age
+#| fig-cap: "**Share of inpatient episodes with a revascularisation by age group.** Unit: per cent of inpatient episodes. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 12
+#| fig-height: 5
+# Figure: Share of inpatient episodes with a revascularisation by age group.
+# Reads A$revasc_age; writes outputs/tables/X2_revasc_age.csv.
+rva <- A$revasc_age |> mutate(ageband=factor(ageband,levels=ABLAB)) |> filter(!is.na(ageband)) |> arrange(ageband) |> wcsv("X2_revasc_age")
+ggplot(rva, aes(ageband, revasc_pct, fill=ageband)) + geom_col(width=.7) +
+  geom_text(aes(label=pc1(revasc_pct)), vjust=-0.4, size=3.2, color=NAVY2, fontface="bold") +
+  scale_fill_manual(values=ABAND_COLS, guide="none") +
+  scale_y_continuous(limits=c(0,NA), expand=expansion(mult=c(0,.16))) +
+  labs(title="Chronic CHD Revascularisation Rate by Age · Unit: inpatient episodes",
+       subtitle="Elderly patients tend to be revascularised less often (complexity, comorbidity, conservative preference), despite their highest fatality.",
+       x="Age group", y="% of episodes with revascularisation", caption=CAP) + th()
+```
+
+
+```{r}
+#| label: fig-star-rv-equity
+#| fig-cap: "**Share of inpatient episodes with a revascularisation by island.** Unit: per cent of inpatient episodes. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 12
+#| fig-height: 5
+# Figure: Share of inpatient episodes with a revascularisation by island.
+# Reads A$revasc_island; writes outputs/tables/X3_revasc_island.csv.
+rvi <- A$revasc_island |> mutate(island=fct_reorder(island,revasc_pct)) |> wcsv("X3_revasc_island")
+ggplot(rvi, aes(revasc_pct, island, fill=island)) + geom_col(width=.65) +
+  geom_text(aes(label=pc1(revasc_pct)), hjust=-0.05, size=3, color=NAVY2, fontface="bold") +
+  scale_fill_manual(values=ISL_COLS, guide="none") +
+  scale_x_continuous(expand=expansion(mult=c(0,.16)), limits=c(0,NA)) +
+  labs(title="Chronic CHD Revascularisation Rate by Island · Unit: inpatient episodes",
+       subtitle="Inequality in interventional cardiology access across regions, concentrated in Java.",
+       x="% of episodes with revascularisation", y=NULL, caption=CAP) + th()
+```
+
+
+```{r}
+#| label: tbl-star-rv-seg-tab
+#| tbl-cap: "Share of inpatient episodes with a revascularisation by segment. Unit: inpatient episodes"
+# Table: Share of inpatient episodes with a revascularisation by segment.
+# Reads A$revasc_seg; writes outputs/tables/X3_revasc_seg.csv.
+rvs <- A$revasc_seg |> filter(pbi!="Missing") |> select(`Group`=pbi, `Inpatient episodes`=n_inp, `Revascularisations`=revasc, `Rate (%)`=revasc_pct) |> wcsv("X3_revasc_seg")
+gt::gt(rvs) |> gt::fmt_number(columns=2:3,decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=4, colors=scales::col_numeric(SEQ,domain=NULL)) |>
+gfmt()
+```
+
+*Note.* PBI denotes the subsidised segments with government assistance for contributions. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+### Fatality with and without revascularisation {#sec-rq5-outcome}
+
+**The case fatality is lower in episodes with a revascularisation, and the difference cannot be read as the effect of the procedure.** The case fatality was `r N$cfr_rv$text` in episodes with a revascularisation and `r N$cfr_norv$text` in episodes without a revascularisation (@fig-star-cfr-rv). A patient who reaches the procedure is selected for survival and for fitness, and a patient who dies on arrival does not reach the procedure. Patients in the chronic phase have a different risk from patients with an infarction. Two trials found no reduction of death with routine revascularisation in stable disease [@boden2007; @maron2020]. The distribution of patients by disease type and the use of catheterisation and intensive care appear in @tbl-star-recur and @tbl-star-iccu.
+
+```{r}
+#| label: fig-star-cfr-rv
+#| fig-cap: "**Case fatality with and without a revascularisation.** Unit: per cent of inpatient episodes. The comparison is crude and is not an effect of the procedure. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 11
+#| fig-height: 4.4
+# Figure: Case fatality with and without a revascularisation.
+# Reads A$cfr_revasc; writes outputs/tables/X4_cfr_revasc.csv.
+crv <- A$cfr_revasc |> mutate(grp=factor(grp,levels=rev(grp))) |> wcsv("X4_cfr_revasc")
+ggplot(crv, aes(cfr_pct, grp, fill=grp)) + geom_col(width=.55) +
+  geom_text(aes(label=pc1(cfr_pct)), hjust=-0.1, size=3.4, color=NAVY2, fontface="bold") +
+  scale_fill_manual(values=setNames(c(TEAL,RED), levels(crv$grp)), guide="none") +
+  scale_x_continuous(limits=c(0,NA), expand=expansion(mult=c(0,.2))) +
+  labs(title="Chronic CHD Inpatient CFR: with vs without Revascularisation · Unit: inpatient episodes",
+       subtitle="Causality note: descriptive comparison (not causal); patients without revascularisation include those too critical/late as well as those with no access (confounding by indication).",
+       x="CFR (%)", y=NULL, caption=CAP) + th()
+```
+
+
+```{r}
+#| label: tbl-star-recur
+#| tbl-cap: "Patients by type of chronic ischaemic heart disease. Unit: unique patients"
+# Table: Patients by type of chronic ischaemic heart disease.
+# Reads A$severity_split, A$revasc_overall; writes outputs/tables/X5_type_split, X5_iccu.csv.
+sp2 <- A$severity_split |> wcsv("X5_type_split")
+gt::gt(sp2 |> select(type, raw, wt, pct)) |> gt::cols_label(type="Type (per patient)", raw="Patients (sample)", wt="Patients (weighted)", pct="%") |>
+gt::fmt_number(columns=c(raw,wt),decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=pct, colors=scales::col_numeric(SEQ,domain=NULL)) |>
+gfmt()
+```
+
+*Note.* The hierarchy for classifying patients is I25, then I20, then I24. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+```{r}
+#| label: tbl-star-iccu
+#| tbl-cap: "Intensive care and diagnostic catheterisation in the inpatient episodes. Unit: inpatient episodes"
+# Table: Intensive care and diagnostic catheterisation in the inpatient episodes. Reads the objects of A named in the code; writes the csv named below.
+icul <- data.frame(Indicator=c("Chronic CHD inpatient episodes (sample)","Episodes with intensive care/ICCU (INA-CBG proxy)","Proportion of intensive care (%)","Episodes with diagnostic catheterisation"),
+  Value=c(fmt(A$revasc_overall$n_inp), fmt(A$revasc_overall$icu), pc1(100*A$revasc_overall$icu/A$revasc_overall$n_inp), fmt(A$revasc_overall$cath))) |> wcsv("X5_iccu")
+gt::gt(icul) |> gfmt()
+```
+
+*Note.* Intensive care and catheterisation are recognised from the text of the INA-CBG package, so the counts are lower bounds. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+## RQ6: How much does JKN spend on the hospital care of the patients? {#sec-rq6}
+
+### Level and trend {#sec-rq6-level}
+
+**The verified amount of hospital claims rose from IDR `r N$cost17_tn$text` trillion in 2017 to IDR `r N$cost24_tn$text` trillion in 2024, and admissions carry about seven tenths of the amount.** The total from 2017 to 2024 was IDR `r N$cost_all_tn$text` trillion (@fig-h-cost-year and @tbl-h-cost-year-tab). Inpatient claims accounted for `r N$cost_ri_share$text` of the amount from 2017 to 2024, with a mean of IDR `r N$cost_ri_mean$text` million per inpatient claim against IDR `r N$cost_rj_mean$text` million per outpatient claim (@tbl-h-cost-setting). The mean amount per claim fell from IDR `r N$mean17$text` million in 2017 to IDR `r N$mean24$text` million in 2024, while the share of inpatient claims among all claims fell from `r N$ri_sh17$text` to `r N$ri_sh24$text`.
+
+```{r}
+#| label: fig-h-cost-year
+#| fig-cap: "**Verified amount of hospital claims per year.** Unit: trillion IDR, nominal, weighted. The amount is the verified amount (FKL48) multiplied by the weight of the claim. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 12
+#| fig-height: 5.5
+# Figure: Verified amount of hospital claims per year.
+# Reads A$cost_year; writes outputs/tables/H1_cost_year.csv.
+cyy <- A$cost_year |> mutate(tril=total_bil_idr/1000) |> wcsv("H1_cost_year")
+ggplot(cyy, aes(yr, tril)) + geom_col(width=.7, fill=NAVY) +
+  geom_text(aes(label=formatC(tril,format="f",digits=2)), vjust=-0.5, size=2.7, color=NAVY2, fontface="bold") +
+  yrx() + scale_y_continuous(limits=c(0,NA), expand=expansion(mult=c(0,.14))) +
+  labs(title="JKN FKRTL Expenditure for Chronic CHD per Year · Unit: claims (weighted cost)",
+       subtitle="Trillion IDR, national projection (verified amount FKL48 x PSTV15 weights). Expenditure rises sharply following case growth.",
+       x=NULL, y="Trillion IDR", caption=CAP) + th()
+```
+
+
+```{r}
+#| label: tbl-h-cost-setting
+#| tbl-cap: "Verified amount of hospital claims by setting. Unit: claims in the sample, IDR"
+# Table: Verified amount of hospital claims by setting.
+# Reads A$cost_setting, A$cost_revasc; writes outputs/tables/H3_cost_setting, H3_cost_revasc.csv.
+cse <- A$cost_setting |> wcsv("H3_cost_setting")
+gt::gt(cse) |> gt::cols_label(setting="Service setting", n_claims="Claims (sample)", mean_cost="Mean cost (IDR)", total_bil="Total (billion IDR)") |>
+gt::fmt_number(columns=c(n_claims,mean_cost),decimals=0,use_seps=TRUE) |> gt::fmt_number(columns=total_bil,decimals=1,use_seps=TRUE) |>
+gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+```{r}
+#| label: tbl-h-cost-revasc
+#| tbl-cap: "Verified amount of inpatient episodes with and without a revascularisation. Unit: episodes in the sample, IDR"
+# Table: Verified amount of inpatient episodes with and without a revascularisation. Reads the objects of A named in the code; writes the csv named below.
+cr <- A$cost_revasc |> wcsv("H3_cost_revasc")
+gt::gt(cr) |> gt::cols_label(grp="Group", n_claims="Episodes (sample)", mean_cost="Mean cost (IDR)", total_bil="Total (billion IDR)") |>
+gt::fmt_number(columns=c(n_claims,mean_cost),decimals=0,use_seps=TRUE) |> gt::fmt_number(columns=total_bil,decimals=1,use_seps=TRUE) |>
+  gt::data_color(columns=mean_cost, colors=scales::col_numeric(SEQ,domain=NULL)) |>
+gfmt()
+```
+
+*Note.* The amount per episode with a revascularisation is far higher. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+**The amount is highest for patients aged 55 to 64 years, and the mean of a claim is highest for patients younger than 40 years.** Claims for patients aged 55 to 64 years totalled IDR `r N$cost_5564$text` trillion and claims for patients aged 65 to 74 years totalled IDR `r N$cost_6574$text` trillion (@fig-h-cost-age and @tbl-h-cost-age-tab). The mean per claim was IDR `r N$meanc_u40$text` million for patients younger than 40 years, and the claims do not show why. Java accounted for `r N$cost_java$text` of the amount, slightly above Java's share of patients (@fig-h-cost-island).
+
+```{r}
+#| label: fig-h-cost-age
+#| fig-cap: "**Mean verified amount of a claim by age group.** Unit: IDR per claim. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 11
+#| fig-height: 5
+# Figure: Mean verified amount of a claim by age group.
+# Reads A$cost_age; writes outputs/tables/H2_cost_age.csv.
+cab <- A$cost_age |> mutate(ageband=factor(ageband,levels=ABLAB)) |> filter(!is.na(ageband)) |> arrange(ageband) |> wcsv("H2_cost_age")
+ggplot(cab, aes(ageband, mean_cost)) + geom_col(width=.65, fill=BLUE) +
+  geom_text(aes(label=fmt(mean_cost)), vjust=-0.4, size=3, color=NAVY2, fontface="bold") +
+  scale_y_continuous(labels=label_number(scale_cut=cut_short_scale()), limits=c(0,NA), expand=expansion(mult=c(0,.14))) +
+  labs(title="Mean Cost per Chronic CHD Claim by Age Group · Unit: claims",
+       subtitle="IDR per FKRTL claim.", x=NULL, y="Mean cost/claim (IDR)", caption=CAP) + th()
+```
+
+
+```{r}
+#| label: fig-h-cost-island
+#| fig-cap: "**Cumulative verified amount by island of residence, 2017 to 2024.** Unit: billion IDR, nominal, weighted. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 11
+#| fig-height: 4.4
+# Figure: Cumulative verified amount by island of residence, 2017 to 2024.
+# Reads A$cost_island, A$cost_total_bil; writes outputs/tables/H3_cost_island.csv.
+ci <- A$cost_island |> mutate(island=fct_reorder(island,total_bil)) |> wcsv("H3_cost_island")
+ggplot(ci, aes(total_bil, island, fill=island)) + geom_col(width=.65) +
+  geom_text(aes(label=fmt(total_bil)), hjust=-0.05, size=3, color=NAVY2, fontface="bold") +
+  scale_fill_manual(values=ISL_COLS, guide="none") +
+  scale_x_continuous(labels=label_number(scale_cut=cut_short_scale()), expand=expansion(mult=c(0,.18))) +
+  labs(title="Cumulative Chronic CHD Expenditure by Island (2017-2024) · Unit: claims (weighted)",
+       subtitle=sprintf("Billion IDR. Total cumulative expenditure ~IDR %s trillion.", formatC(A$cost_total_bil/1000,format="f",digits=1)),
+       x="Total cumulative expenditure (billion IDR)", y=NULL, caption=CAP) + th()
+```
+
+
+### Revascularisation, packages and concentration {#sec-rq6-drivers}
+
+**An inpatient episode with a revascularisation costs `r N$cost_rv_fold$text` times as much as another episode, and the episodes carry `r N$cost_rv_share$text` of the amount of admissions, although the episodes are one tenth of the admissions.** The mean amount was IDR `r N$cost_rv_mean$text` million for an episode with a revascularisation and IDR `r N$cost_norv_mean$text` million for an episode without revascularisation (@fig-h-cost-revasc-fig). The higher cost follows from the resources of an invasive procedure and does not show inefficiency. The package of other minor chronic disease accounted for the largest amount, IDR `r N$cbg1_bil$text` billion in `r N$cbg1_n$text` claims, followed by echocardiography packages (@fig-h-cbg and @tbl-h-cbg-tab).
+
+```{r}
+#| label: fig-h-cost-revasc-fig
+#| fig-cap: "**Mean verified amount of an inpatient episode with and without a revascularisation.** Unit: IDR per episode. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 11
+#| fig-height: 4.2
+# Figure: Mean verified amount of an inpatient episode with and without a revascularisation.
+# Reads A$cost_revasc.
+crf <- A$cost_revasc |> mutate(grp=factor(grp, levels=grp[order(mean_cost)]), mean_juta=mean_cost/1e6)
+ggplot(crf, aes(mean_juta, grp, fill=grp)) + geom_col(width=.55) +
+  geom_text(aes(label=sprintf("IDR %.1f million", mean_juta)), hjust=-0.05, size=3.3, color=NAVY2, fontface="bold") +
+  scale_fill_manual(values=setNames(c(STEEL, PURPLE), levels(crf$grp)), guide="none") +
+  scale_x_continuous(expand=expansion(mult=c(0,.22)), limits=c(0,NA)) +
+  labs(title="Mean Cost per Chronic CHD Inpatient Episode: with vs without Revascularisation · Unit: inpatient episodes",
+       subtitle="Million IDR per episode (INA-CBG package). Revascularisation episodes are far more expensive, reflecting cath-lab resource intensity.",
+       x="Mean cost per episode (million IDR)", y=NULL, caption=CAP) + th()
+```
+
+
+```{r}
+#| label: fig-h-cbg
+#| fig-cap: "**The 12 most frequent INA-CBG packages on the claims.** Unit: claims in the sample. The names of the packages are the official names in Indonesian. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 12
+#| fig-height: 5.5
+# Figure: The 12 most frequent INA-CBG packages on the claims.
+# Reads A$cbg_top; writes outputs/tables/H4_cbg_top.csv.
+cb2 <- A$cbg_top |> head(12) |> mutate(cbg=fct_reorder(stringr::str_to_title(tolower(cbg)),n)) |> wcsv("H4_cbg_top")
+ggplot(cb2, aes(n, cbg)) + geom_col(width=.7, fill=STEEL) +
+  geom_text(aes(label=fmt(n)), hjust=-0.05, size=2.9, color=NAVY2, fontface="bold") +
+  scale_x_continuous(labels=label_number(scale_cut=cut_short_scale()), expand=expansion(mult=c(0,.16))) +
+  labs(title="12 Most Frequent INA-CBG Codes in Chronic CHD Claims · Unit: claims",
+       subtitle="Claim frequency (sample) per INA-CBG group. Acute myocardial infarction & percutaneous cardiovascular procedures dominate.", x="Claims (sample)", y=NULL, caption=CAP) + th()
+```
+
+
+**Spending is concentrated in a few patients: the highest 10% of the patients carry `r N$par10$text` of the amount.** The highest-spending 1% of patients account for `r N$par1$text`, the highest 5% for `r N$par5$text` and the highest 20% for `r N$par20$text` (@fig-h-pareto). Claim amounts were IDR `r N$vhc_p95$text` million at the 95th percentile and IDR `r N$vhc_p99$text` million at the 99th percentile, with a maximum of IDR `r N$vhc_max$text` million (@tbl-h-vhc). The pattern agrees with H7.
+
+```{r}
+#| label: fig-h-pareto
+#| fig-cap: "**Concentration of the verified amount in the patients with the highest amounts.** Unit: per cent of the amount. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 10
+#| fig-height: 4.4
+# Figure: Concentration of the verified amount in the patients with the highest amounts.
+# Reads A$pareto; writes outputs/tables/H5_pareto.csv.
+pa <- A$pareto |> wcsv("H5_pareto")
+ggplot(pa, aes(factor(top_pct), spend_share, fill=factor(top_pct))) + geom_col(width=.6) +
+  geom_text(aes(label=pc1(spend_share)), vjust=-0.4, size=3.4, color=NAVY2, fontface="bold") +
+  scale_fill_manual(values=c("1"=RED,"5"=ORANGE,"10"=AMBER,"20"=BLUE), guide="none") +
+  scale_y_continuous(limits=c(0,100), expand=expansion(mult=c(0,.1))) +
+  labs(title="Chronic CHD Expenditure Concentration (Pareto): Share of Spending by Most Expensive Patients · Unit: patients (weighted)",
+       subtitle="Percentage of total chronic CHD expenditure absorbed by x% of patients with the highest cumulative cost.",
+       x="Top x% of patients (by cost)", y="% of total expenditure absorbed", caption=CAP) + th()
+```
+
+
+```{r}
+#| label: tbl-h-vhc
+#| tbl-cap: "Thresholds of very high-cost claims. Unit: IDR per claim"
+# Table: Thresholds of very high-cost claims.
+# Reads A$vhc; writes outputs/tables/H5_vhc, H5_vhc_tab.csv.
+vh <- A$vhc |> wcsv("H5_vhc")
+vhl <- data.frame(Indicator=c("High-cost claim threshold (95th percentile)","Very high-cost claim threshold (99th percentile)","Most expensive chronic CHD claim (max)"),
+  `Cost (IDR)`=c(vh$p95, vh$p99, vh$maxc), check.names=FALSE) |> wcsv("H5_vhc_tab")
+gt::gt(vhl) |> gt::fmt_number(columns=2,decimals=0,use_seps=TRUE) |>
+gfmt()
+```
+
+*Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+## RQ7: Are the patients served equally? {#sec-rq7}
+
+### Rates by segment, island, province and age {#sec-rq7-rates}
+
+**The cumulative rate of patients served is highest among non-workers and self-paying members and lowest in the two subsidised segments.** Per 100,000 members, the rate was `r N$seg_nw$text` among non-workers, `r N$seg_pbpu$text` among self-paying members, `r N$seg_ppu$text` among wage earners, `r N$seg_apbd$text` in the subsidised local segment and `r N$seg_apbn$text` in the subsidised national segment (@fig-i-seg and @tbl-i-seg-tab). The self-paying segment rate is `r N$icl$text` times the mean rate of the two subsidised segments (@fig-l-icl and @tbl-l-icl-tab). The crude pattern resembles an inverse care law [@hart1971]. The analysis below explains why the crude pattern cannot establish an inverse care law.
+
+```{r}
+#| label: fig-i-seg
+#| fig-cap: "**Cumulative rate of patients served by membership segment.** Unit: patients per 100,000 members of the segment. PBI means contribution assisted by the government, the subsidised segments. The rate counts the patients of 2017 to 2024 against the members of one membership record. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 11
+#| fig-height: 4.6
+# Figure: Cumulative rate of patients served by membership segment.
+# Reads A$equity_seg; writes outputs/tables/I1_equity_seg.csv.
+eq <- A$equity_seg |> mutate(segmen=fct_reorder(segmen,per100k), seg_en=fct_reorder(seg_en,per100k)) |> wcsv("I1_equity_seg")
+ggplot(eq, aes(per100k, seg_en, fill=pbi)) + geom_col(width=.65) +
+  geom_text(aes(label=fmt1(per100k)), hjust=-0.05, size=3, color=NAVY2, fontface="bold") +
+  scale_fill_manual(values=c("PBI (subsidised)"=AMBER,"Non-PBI"=NAVY), name=NULL) +
+  scale_x_continuous(expand=expansion(mult=c(0,.16)), limits=c(0,NA)) +
+  labs(title="Chronic CHD Served Rate per 100,000 Members, by Segment · Unit: unique patients",
+       subtitle="Chronic CHD served / segment members x 100,000 (weighted regular sample). PBI = contribution assistance recipients (low SES proxy).",
+       x="Chronic CHD patients per 100,000 segment members", y=NULL, caption=CAP) + th()
+```
+
+
+```{r}
+#| label: fig-l-icl
+#| fig-cap: "**Cumulative rate of patients served by segment, per 1,000 members.** Unit: patients per 1,000 members of the segment. The inverse care law ratio is the rate of the self-paying segment (PBPU) divided by the mean rate of the two subsidised segments. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-height: 4.4
+# Figure: Rate of patients served per 1,000 members by segment. Reads srs and ICL (R/10_equity.R); writes outputs/tables/L5_served_rate_seg.csv.
+wcsv(srs, "L5_served_rate_seg") |> invisible()
+ggplot(srs, aes(per_1000, seg_en, fill=grp)) + geom_col(width=.66) +
+  geom_text(aes(label=formatC(per_1000,format="f",digits=2)), hjust=-0.08, size=3, color=NAVY2) +
+  scale_fill_manual(values=c("PBI (subsidised)"=AMBER,"Non-PBI"=NAVY), name=NULL) +
+  scale_x_continuous(limits=c(0,NA), expand=expansion(mult=c(0,.16))) +
+  labs(x="Chronic CHD patients served per 1,000 JKN members of same segment", y=NULL) + th()
+```
+
+
+**The cumulative rate is highest in Java and lowest in Maluku and Papua, and the highest rates are in Jakarta, Bali and Yogyakarta.** The rate was `r N$rate_java$text` per 100,000 members in Java, against `r N$rate_mal$text` in Maluku and Papua (@fig-i-isl). Among provinces, the rate was highest in `r N$prov_top1$text` (`r N$prov_top1_r$text`), Bali (`r N$prov_top2_r$text`) and the Special Region of Yogyakarta (`r N$prov_top3_r$text`) (@fig-i-prov and @fig-ihd-map). The rate was lowest in `r N$prov_low1$text` (`r N$prov_low1_r$text`) and `r N$prov_low2$text` (`r N$prov_low2_r$text`), in line with H8.
+
+```{r}
+#| label: fig-i-isl
+#| fig-cap: "**Cumulative rate of patients served by island.** Unit: patients per 100,000 members of the island. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 11
+#| fig-height: 4.6
+# Figure: Cumulative rate of patients served by island.
+# Reads A$served_island; writes outputs/tables/I2_served_island.csv.
+si <- A$served_island |> mutate(island=fct_reorder(island,per100k)) |> wcsv("I2_served_island")
+ggplot(si, aes(per100k, island, fill=island)) + geom_col(width=.65) +
+  geom_text(aes(label=fmt1(per100k)), hjust=-0.05, size=3, color=NAVY2, fontface="bold") +
+  scale_fill_manual(values=ISL_COLS, guide="none") +
+  scale_x_continuous(expand=expansion(mult=c(0,.16)), limits=c(0,NA)) +
+  labs(title="Chronic CHD Served Rate per 100,000 Members by Island · Unit: unique patients",
+       subtitle="Reflects combination of risk factor burden, availability of cardiology hospitals, and referral access.",
+       x="Chronic CHD patients per 100,000 members", y=NULL, caption=CAP) + th()
+```
+
+
+```{r}
+#| label: fig-i-prov
+#| fig-cap: "**The 20 provinces with the highest cumulative rate of patients served.** Unit: patients per 100,000 members of the province. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 11
+#| fig-height: 6.5
+# Figure: The 20 provinces with the highest cumulative rate of patients served.
+# Reads A$served_prov; writes outputs/tables/I3_served_prov.csv.
+sp <- A$served_prov |> filter(!is.na(prov_name)) |> arrange(desc(per100k)) |> head(20) |>
+  mutate(prov_name=fct_reorder(prov_name, per100k)) |> wcsv("I3_served_prov")
+ggplot(sp, aes(per100k, prov_name, fill=island)) + geom_col(width=.72) +
+  geom_text(aes(label=fmt1(per100k)), hjust=-0.05, size=2.7, color=NAVY2, fontface="bold") +
+  scale_fill_manual(values=ISL_COLS, name=NULL) +
+  scale_x_continuous(expand=expansion(mult=c(0,.14)), limits=c(0,NA)) +
+  guides(fill=guide_legend(nrow=1)) +
+  labs(title="20 Provinces with Highest Chronic CHD Served Rate · Unit: unique patients",
+       subtitle="Chronic CHD served per 100,000 provincial members (weighted regular sample). High in Java/urban areas (cath-lab access), low in eastern regions.",
+       x="Chronic CHD patients per 100,000 members", y=NULL, caption=CAP) + th()
+```
+
+
+```{r}
+#| label: fig-ihd-map
+#| fig-cap: "**Cumulative rate of patients served by province.** Unit: patients per 100,000 members of the province. The map shows the 2017 to 2024 patients per 100,000 members of the province. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 12
+#| fig-height: 5
+# Figure: Cumulative rate of patients served by province.
+# Reads A$served_prov.
+source("R/arc_map.R")
+spm <- A$served_prov |> filter(!is.na(prov_name), !grepl("diketahui", prov_name, ignore.case=TRUE))
+.m <- arc_map(spm, region="prov_name", value="per100k", level="province", legend="per 100k",
+              palette="burden", collapse_papua=TRUE, write=FALSE)
+.m$plot + labs(title="Chronic CHD Served Rate per 100,000 Members, by Province",
+               subtitle="Chronic CHD served per 100,000 provincial members (weighted regular sample)",
+               caption=CAP)
+```
+
+
+**The rate rises with age to a peak at 65 to 74 years and falls at 75 years or more, and the patients are not equally represented by sex.** The rate per 100,000 members was `r N$agerate_u40$text` below 40 years, `r N$agerate_6574$text` at 65 to 74 years and `r N$agerate_75$text` at 75 years or more (@tbl-i-age). Men account for `r N$male$text` of patients and `r N$male_gen$text` of members, so the representation index for men is `r N$repr_m$text` (@tbl-i-repr).
+
+```{r}
+#| label: tbl-i-age
+#| tbl-cap: "Cumulative rate of patients served by age group. Unit: patients per 100,000 members of the age group"
+# Table: Cumulative rate of patients served by age group.
+# Reads A$served_age, A$kelas_pt; writes outputs/tables/I4_served_age, I4_kelas_pt.csv.
+sage <- A$served_age |> mutate(ageband=factor(ageband,levels=ABLAB)) |> arrange(ageband) |>
+  select(`Age group`=ageband, `Served (weighted)`=wt, `Age members (weighted)`=memb, `per 100k`=per100k) |> wcsv("I4_served_age")
+gt::gt(sage) |> gt::fmt_number(columns=2:3,decimals=0,use_seps=TRUE) |> gt::fmt_number(columns=4,decimals=1,use_seps=TRUE) |>
+  gt::data_color(columns=4, colors=scales::col_numeric(SEQ,domain=NULL)) |>
+gfmt()
+```
+
+*Note.* The denominator groups members by age in 2019. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+```{r}
+#| label: tbl-i-kelas-pt
+#| tbl-cap: "Patients by class of care of the member. Unit: unique patients, weighted"
+# Table: Patients by class of care of the member. Reads the objects of A named in the code; writes the csv named below.
+kp <- A$kelas_pt |> wcsv("I4_kelas_pt")
+gt::gt(kp) |> gt::cols_label(kelas_lab="Class of care (member entitlement, PSTV07)", wt="Patients (weighted)", pct="%") |>
+gt::fmt_number(columns=wt,decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=pct, colors=scales::col_numeric(SEQ,domain=NULL)) |>
+gfmt()
+```
+
+*Note.* Class of care records the member's entitlement (PSTV07), a proxy of economic position. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+```{r}
+#| label: tbl-i-repr
+#| tbl-cap: "Representation of men and women among the patients. Unit: per cent and ratio"
+# Table: Representation of men and women among the patients.
+# Reads A$repr_sex; writes outputs/tables/I5_repr_sex.csv.
+rs <- A$repr_sex |> wcsv("I5_repr_sex")
+gt::gt(rs) |> gt::cols_label(sex_lab="Sex", served_pct="% of chronic CHD patients", genpop_pct="% of general population", repr="Representation index") |>
+gt::fmt_number(columns=2:4,decimals=2) |>
+  gt::data_color(columns=repr, colors=scales::col_numeric(SEQ,domain=NULL)) |>
+gfmt()
+```
+
+*Note.* The representation index is the share of the patients divided by the share of the members. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+### Why the crude pattern by segment is not an inverse care law {#sec-rq7-age}
+
+**After standardisation for age, wage earners have the highest ratio and non-workers the lowest, reversing the crude order.** The age-standardised ratio was `r N$std_ppu$text` for wage earners, `r N$std_apbd$text` for the subsidised local segment, `r N$std_apbn$text` for the subsidised national segment, `r N$std_pbpu$text` for self-paying members and `r N$std_nw$text` for non-workers (@tbl-fz-l7). Non-workers are the oldest members, so age accounts for the high crude rate. The earlier calculation gives a ratio because the national age-specific denominators required for an absolute rate were unavailable.
+
+```{r}
+#| label: fig-fz-l7
+#| fig-cap: "**Age-standardised ratio of the patients by segment.** Unit: patients and index. The values come from an earlier calculation of the same data and are not recomputed for this report. The ratio is standardised directly to the age structure of the whole cohort and is not an absolute rate, because national age-specific denominators were not available. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; chronic ischaemic heart disease (I20, I24, I25); weighted by PSTV15."
+# Figure: Age-standardised ratio of the patients by segment, as printed in the earlier edition. Reads data/frozen/published_2026-07-03/L7_age_standardised.svg (copied from the earlier edition; the code that drew the figure was not kept).
+fz_fig("L7_age_standardised")
+```
+
+```{r}
+#| label: tbl-fz-l7
+#| tbl-cap: "Age-standardised ratio of the patients by segment. Unit: patients and index"
+# Table: Age-standardised ratio of the patients by segment, as printed in the earlier edition. Reads data/frozen/published_2026-07-03/L7_age_standardised.csv (copied from the earlier edition; the code that computed the table was not kept).
+fz_table("L7_age_standardised")
+```
+
+*Note.* The report uses an earlier calculation of the same data without recomputing the values. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; chronic ischaemic heart disease (I20, I24, I25); weighted by PSTV15.
+
+
+**The concentration index of the rate served is `r N$ci_served$text`, and the index of the share of patients ever admitted is close to zero.** The positive index shows that the rate of patients served is concentrated in higher-ranked segments, with non-workers ranked highest (@fig-l-ci). The index of the share ever admitted is `r N$ci_inp$text`, and Cramer's V for membership segment and admission is `r N$cramv$text`, so the gradient in the use of admissions among patients already served is weak (@tbl-l-ses-gradient). The index uses the segment as a proxy and is not a wealth-based index [@wagstaff1991]. The earlier method gave `r N$ci_old_vis$text` for visit intensity, `r N$ci_old_inp$text` for ever admitted and `r N$ci_old_com$text` for the count of conditions (@tbl-fz-l6).
+
+```{r}
+#| label: tbl-l-ses-gradient
+#| tbl-cap: "Share of patients ever admitted by membership segment. Unit: unique patients"
+# Table: Share of patients ever admitted by segment. Reads sg (R/10_equity.R); writes nothing.
+sg |> gt::gt() |> gt::cols_label(seg_en="Segment", n="Sample", pct_pos="% ever hospitalised") |>
+  gt::fmt_number(columns=n, decimals=0, use_seps=TRUE) |> gt::fmt_number(columns=pct_pos, decimals=1) |> gfmt()
+```
+
+*Note.* The chi-square test uses the sample without weights, while the share is weighted. Cramer's V measures the strength of the association. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15.
+
+
+```{r}
+#| label: fig-l-ci
+#| fig-cap: "**Concentration Index of the rate served and of the share ever admitted.** Unit: index. A positive index means that the rate is concentrated in the segments of higher rank. The rank of the segments is fixed: PBI APBN, PBI APBD, PBPU, PPU and non-workers. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; patients with a hospital claim coded I20, I24 or I25; weighted by PSTV15."
+#| fig-width: 10
+#| fig-height: 4.2
+# Figure: Concentration Index (SES rank proxy = JKN segment). Reads cid (R/10_equity.R); writes outputs/tables/L6_conc_index.csv.
+wcsv(cid, "L6_conc_index") |> invisible()
+ggplot(cid, aes(CI, Measure, fill=CI>0)) + geom_col(width=.55) +
+  geom_vline(xintercept=0, linetype="dashed", color=GREY) +
+  geom_text(aes(label=formatC(CI,format="f",digits=3), hjust=ifelse(CI>0,-0.2,1.2)), size=3.1, color=NAVY2, fontface="bold") +
+  scale_fill_manual(values=c("TRUE"=RED,"FALSE"=BLUE), name=NULL,
+                    labels=c("TRUE"="Higher ranks (CI > 0)","FALSE"="Lower ranks (CI < 0)")) +
+  scale_x_continuous(expand=expansion(mult=c(.25,.25))) +
+  labs(x="Concentration Index (CI)", y=NULL) + th()
+```
+
+
+```{r}
+#| label: fig-fz-l6
+#| fig-cap: "**Concentration Index of three outcome measures by the earlier method.** Unit: index. The values come from an earlier calculation of the same data and are not recomputed for this report. The segment is a proxy of economic position and not household wealth. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; chronic ischaemic heart disease (I20, I24, I25); weighted by PSTV15."
+# Figure: Concentration Index of three outcome measures by the earlier method, as printed in the earlier edition. Reads data/frozen/published_2026-07-03/L6_concentration_index.svg (copied from the earlier edition; the code that drew the figure was not kept).
+fz_fig("L6_concentration_index")
+```
+
+```{r}
+#| label: tbl-fz-l6
+#| tbl-cap: "Concentration Index of three outcome measures by the earlier method. Unit: index"
+# Table: Concentration Index of three outcome measures by the earlier method, as printed in the earlier edition. Reads data/frozen/published_2026-07-03/L6_concentration_index.csv (copied from the earlier edition; the code that computed the table was not kept).
+fz_table("L6_concentration_index")
+```
+
+*Note.* The report uses an earlier calculation of the same data without recomputing the values. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024; chronic ischaemic heart disease (I20, I24, I25); weighted by PSTV15.
+
+
+## RQ8: How do the patients served compare with heart disease in the community? {#sec-rq8}
+
+**The patients served in one year are about one third of the heart disease reported in the community, and the cumulative number of eight years approaches the reported level.** In Riskesdas 2018, doctor-diagnosed heart disease was reported for `r N$rkd_per_mille$text` per 1,000 persons. The cumulative rate of patients served from 2017 to 2024 was `r N$jkn_cum$text` per 1,000 members, and the 2024 rate was `r N$jkn_24$text` per 1,000 members (@tbl-tri-natl). The survey counts all forms of heart disease at all ages, whereas the claims count chronic ischaemic heart disease served in hospital. The comparison is indicative because the measures cover different diseases.
+
+```{r}
+#| label: tbl-tri-natl
+#| tbl-cap: "Heart disease in the community and chronic ischaemic heart disease served by JKN, national. Unit: per 1,000 persons or members"
+# Table: Heart disease in the community and chronic ischaemic heart disease served by JKN, national.
+# Reads A$gap, A$rkd; writes outputs/tables/T1_gap_natl.csv.
+g <- A$gap; rk <- A$rkd
+natl <- data.frame(Indicator=c(
+  "Community heart disease prevalence (Riskesdas 2018, physician-diagnosed)",
+  "Chronic CHD served by JKN, cumulative 2017-2024 (per 1,000 members)",
+  "Chronic CHD served by JKN, year 2024 only (per 1,000 members)"),
+  `Per 1,000 population/members`=c(rk$natl_per_mille, g$jkn_ihd_served_per_mille_cum, g$jkn_ihd_served_per_mille_2024),
+  check.names=FALSE) |> wcsv("T1_gap_natl")
+gt::gt(natl) |> gt::fmt_number(columns=2,decimals=2) |>
+  gt::data_color(columns=2, colors=scales::col_numeric(SEQ,domain=NULL)) |>
+gfmt()
+```
+
+*Note.* The survey counts respondent-reported, doctor-diagnosed heart disease of all forms at all ages, whereas the claims count chronic ischaemic heart disease served in hospital, so the definitions and denominators differ and the comparison is indicative. *Source:* Riskesdas 2018 individual microdata, weighted; BPJS Kesehatan Sample Data, regular sample, 2017-2024.
+
+
+**The ratio of the community prevalence to the cumulative rate of patients served is highest in Gorontalo, Maluku and Southeast Sulawesi, and below one in Jakarta, West Sumatra and Bali.** The ratio was `r N$gap_gor$text` in Gorontalo, `r N$gap_mal$text` in Maluku and `r N$gap_sultra$text` in Southeast Sulawesi (@fig-tri-prov and @tbl-tri-prov-tab). The ratio was `r N$gap_jak$text` in Jakarta, `r N$gap_sumbar$text` in West Sumatra and `r N$gap_bali$text` in Bali, where the claims reach more patients than the community survey reports. The pattern agrees with H9 and with the geographic pattern of access in @sec-rq5 and @sec-rq7.
+
+```{r}
+#| label: fig-tri-prov
+#| fig-cap: "**Heart disease in the community and chronic ischaemic heart disease served by JKN, by province.** Unit: per 1,000 persons or members. The figure shows the 20 provinces with the highest prevalence in the survey. Source: Riskesdas 2018 individual microdata, weighted; BPJS Kesehatan Sample Data, regular sample, 2017-2024."
+#| fig-width: 12
+#| fig-height: 6.5
+# Figure: Heart disease in the community and chronic ischaemic heart disease served by JKN, by province.
+# Reads A$gap_prov; writes outputs/tables/T2_gap_prov.csv.
+gpv <- A$gap_prov |> filter(!is.na(prov_name)) |> arrange(desc(rkd_heart_per_mille)) |> head(20) |>
+  mutate(prov_name=fct_reorder(prov_name, rkd_heart_per_mille)) |> wcsv("T2_gap_prov")
+gpl <- gpv |> select(prov_name, island, rkd_heart_per_mille, jkn_ihd_per_mille) |>
+  tidyr::pivot_longer(c(rkd_heart_per_mille,jkn_ihd_per_mille), names_to="src", values_to="val") |>
+  mutate(src=recode(src, rkd_heart_per_mille="Community heart disease prevalence (Riskesdas)", jkn_ihd_per_mille="Chronic CHD served by JKN"))
+ggplot(gpl, aes(val, prov_name, fill=src)) + geom_col(width=.7, position="dodge") +
+  scale_fill_manual(values=c("Community heart disease prevalence (Riskesdas)"=AMBER,"Chronic CHD served by JKN"=NAVY), name=NULL) +
+  scale_x_continuous(expand=expansion(mult=c(0,.1))) +
+  labs(title="Community Heart Prevalence (Riskesdas) vs Chronic CHD Served by JKN, by Province · Unit: per 1,000",
+       subtitle="20 provinces with highest community prevalence. Wide gap = high burden but low served (access target).",
+       x="per 1,000 population/members", y=NULL, caption=CAP) + th()
+```
+

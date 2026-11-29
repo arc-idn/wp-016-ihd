@@ -1,0 +1,29 @@
+# Data still required {#sec-data-required}
+
+The claims answer the eight research questions as far as the data allow. @tbl-data-required lists the additional data needed for questions the claims cannot answer.
+
+```{r}
+#| label: tbl-data-required
+#| tbl-cap: "Data still required"
+# Table of the data still required. Reads nothing; writes nothing.
+tab(data.frame(
+  Data = c("Procedure codes for each admission", "Drugs dispensed to each patient, linked to the member number", "Blood pressure, glucose and lipid results",
+           "Date and cause of death from a death register", "Reason for each admission and each visit; findings of angiography",
+           "Hospital identifier and distance from the home of the patient to the nearest catheterisation laboratory", "Household wealth", "Population counts of the disease by age and province",
+           "Admission diagnosis of the claims with an empty field, and the claims of 2015 and 2016"),
+  `What the data would show` = c(
+    "The number of percutaneous coronary interventions and bypass operations without recognition from the text of the package",
+    "Whether outpatient care delivers the drugs of secondary prevention, so that the count of visits can be replaced by the days covered by a drug",
+    "Whether secondary prevention controls the risk factors, and for which patients",
+    "The case fatality after discharge and the survival of the patients, and a 30-day mortality that is comparable with other countries",
+    "Whether an admission is planned or follows worsening, and the extent of the disease",
+    "Whether the low share of revascularisation in the east reflects distance, credentialing or the case mix",
+    "A concentration index based on wealth instead of the segment",
+    "Incidence and prevalence in the community on one definition, and rates standardised for age by province",
+    "The effect of the case rule on the series, and a series that covers the full period"),
+  Status = c("Not in the claims sample", "Not in the claims sample", "Not in the claims sample", "Not in the claims sample; the membership file gives the year of death only in part",
+             "Not in the claims sample", "Not in the claims sample", "Not in the claims sample", "Public statistics; not yet linked", "Needs a new extraction of the regular sample"),
+  check.names = FALSE))
+```
+
+*Note.* *Source:* this study.

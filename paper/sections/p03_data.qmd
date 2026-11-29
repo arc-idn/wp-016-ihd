@@ -1,0 +1,108 @@
+# Data {#sec-data}
+
+## Sources {#sec-sources}
+
+The paper uses the 2015 to 2024 regular sample of the BPJS Kesehatan Sample Data, a one per cent sample of JKN members' households (@tbl-sources). Hospital claims identify patients and record the diagnosis, setting, length of stay, severity, procedure package and amount paid. The membership file records each member's age, sex, segment, residence and year of death. Primary-care claims record contacts in primary care. A numeric identifier links each member's records across files. Weights (PSTV15) project the sample to the national number of JKN members. The Social Security Council (DJSN) supplies the national membership count for each year. The national membership count is the denominator for rates per 100,000 members.
+
+```{r}
+#| label: tbl-sources
+#| tbl-cap: "Data sources and what each contributes"
+# Table of the data sources. Reads the register of numbers (R/11_numbers.R); writes nothing.
+tab(data.frame(
+  Source = c("Hospital (FKRTL) claims, regular sample", "Membership (MEMBER) file, regular sample", "Primary-care (FKTP) claims, regular sample", "Membership of JKN by year (DJSN)", "Riskesdas 2018, individual microdata"),
+  `Content used` = c(
+    paste0(N$n_rows$text, " hospital claims of ", N$n_cohort$text, " patients with chronic ischaemic heart disease, 2017 to 2024"),
+    "Age, sex, segment, class of care, province and district of residence, registered facility, year of death",
+    paste0(N$fktp_note$text, " contacts coded with I20, I24 or I25 as the primary-care diagnosis, 2015 to 2024"),
+    "National number of JKN members for each year, 2015 to 2024",
+    paste0(N$rk_n$text, " respondents, with the survey weight; the answer to the question on heart disease diagnosed by a doctor")),
+  `How it is used` = c("Definition of the cohort, setting, severity, length of stay, outcomes, procedures, comorbidity and cost",
+                       "Demographics of the patients, denominators by segment, province and age, and the denominator of the registered facility",
+                       "Contacts in primary care", "Rates per 100,000 members", "Comparison of the patients served with heart disease reported in the community"),
+  check.names = FALSE))
+```
+
+*Note.* The BPJS Kesehatan sample design specifies the one per cent share. The Riskesdas microdata came from read-only survey files in the institute's data archive. *Source:* BPJS Kesehatan, Sample Data, regular sample, 2015-2024; DJSN; Ministry of Health, Riskesdas 2018 [@riskesdas2018].
+
+## Cohort definition {#sec-cohort-def}
+
+A patient is a member with at least one hospital claim from 2017 to 2024, with an admission diagnosis starting with I20, I24 or I25 or a secondary diagnosis listing one of the three codes (@tbl-flow). Angina pectoris is coded I20, other acute ischaemic heart disease I24 and chronic ischaemic heart disease I25 [@whoicd10]. The analysis excludes claims that record the disease only as a secondary diagnosis under the administrative follow-up code (Z09). The definition excludes acute myocardial infarction (I21 and I22) because a separate report analyses the infarction. The two codes appear as context and as a comorbidity (@fig-ihd-spectrum).
+
+The diagnostic hierarchy classifies each patient once. Any I25 claim places a patient in the chronic ischaemic heart disease (I25) group, any I20 claim places a remaining patient in the angina pectoris group, and the remaining patients carry I24. The cohort holds `r N$n_cohort$text` patients and `r N$n_rows$text` claims. The weight projects the cohort to `r N$wt_cohort$text` patients among JKN members nationally. The cohort counts people ever served over the eight years, while an annual count includes only people served in one year.
+
+```{r}
+#| label: tbl-flow
+#| tbl-cap: "The cohort of patients with chronic ischaemic heart disease served by JKN: claims and patients"
+# Table F.0: cohort formation. Reads A$cohort; writes outputs/tables/F0_cohort.csv.
+co <- A$cohort
+flow <- data.frame(Indicator=c("Hospital claims with I20, I24 or I25 in the admission or a secondary diagnosis","Unique patients (sample)",
+  "Unique patients (weighted, national projection)","Patients ever hospitalised (%)",
+  "Patients with chronic ischaemic heart disease (I25) (%)","Patients with a revascularisation package (%)"),
+  Value=c(fmt(co$rows), fmt(co$raw_pt), fmt(co$wt_pt), pc1(co$pct_ever_inpatient), pc1(co$pct_chronic), pc1(co$pct_revasc))) |> wcsv("F0_cohort")
+gt::gt(flow) |> gfmt()
+```
+
+*Note.* Revascularisation means percutaneous coronary intervention or bypass surgery recognised from the text of the INA-CBG package. INA-CBG is the casemix system for grouping hospital stays for payment. The table percentages give shares of patients in the sample, while the text gives weighted shares. *Source:* BPJS Kesehatan, Sample Data, regular sample, 2015-2024.
+
+```{r}
+#| label: fig-ihd-spectrum
+#| fig-cap: "**Claims in the sample for the codes of ischaemic heart disease, I20 to I25, as admission or secondary diagnosis.** Unit: weighted hospital claims. The paper follows the codes I20, I24 and I25 and treats the other codes as context. The counts are claims in any year of the sample and include claims outside the cohort, so the counts of I20, I24 and I25 differ from the number of claims in the cohort. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024, weighted by PSTV15."
+#| fig-width: 12
+#| fig-height: 5
+# Figure: Claims in the sample for the codes of ischaemic heart disease, I20 to I25, as admission or secondary diagnosis.
+# Reads A$ihd_context; writes outputs/tables/F0_ihd_context.csv.
+ic <- A$ihd_context |> filter(nchar(icd3)==3) |> mutate(lab=paste0(icd3,": ",substr(disease,1,40)), lab=fct_reorder(lab,wt)) |> wcsv("F0_ihd_context")
+ggplot(ic, aes(wt, lab, fill=ifelse(icd3 %in% c("I20","I24","I25"),"Chronic forms (this paper)","Acute forms (context)"))) +
+  geom_col(width=.7) +
+  geom_text(aes(label=fmt(wt)), hjust=-0.05, size=2.9, color=NAVY2, fontface="bold") +
+  scale_fill_manual(values=c("Chronic forms (this paper)"=NAVY,"Acute forms (context)"=RED), name=NULL) +
+  scale_x_continuous(labels=label_number(scale_cut=cut_short_scale()), expand=expansion(mult=c(0,.18))) +
+  labs(title="Ischaemic Heart Disease (I20-I25) Served by JKN, by Code · Unit: claims (weighted)",
+       subtitle="Chronic CHD (I20/24/25) is the fatal acute tip of the ischaemic spectrum; I25 (chronic ischaemia) & I20 (angina) have far larger volume.",
+       x="Claims (weighted)", y=NULL, caption=CAP) + th()
+```
+
+
+The series starts in 2017. The sample contains hospital claims coded with the disease in 2015 and 2016 (`r N$pre15$text` and `r N$pre16$text` claims in the sample), but the cohort excludes claims from both years. The case rule uses the admission diagnosis field, empty in all hospital claims for cohort patients in both years. Among hospital claims for cohort patients, the admission diagnosis field is also empty in `r N$na17$text` in 2017 and `r N$na18$text` in 2018, compared with `r N$na19$text` in 2019. The trends therefore cover 2017 to 2024 and exclude 2015 and 2016. The rise from 2017 to 2019 may partly reflect more complete recording of the admission diagnosis.
+
+## Definitions and measures {#sec-measures}
+
+@tbl-measures lists each measure, the definition and the corresponding sample field. The paper uses three units. A patient is counted once in the year or in the cohort, a claim is one service, and an inpatient episode is one admission. Each caption names the exhibit's unit.
+
+```{r}
+#| label: tbl-measures
+#| tbl-cap: "Definitions of the measures"
+# Table of the definitions of the measures. Reads nothing; writes nothing.
+tab(data.frame(
+  Measure = c("Patient served in a year", "New patient in a year", "Rate per 100,000 members", "Setting", "Age group", "Membership segment", "Island",
+              "Severity of the admission", "Length of stay", "Death in hospital (case fatality)", "Death within 30 days of the stay",
+              "Readmission within 30 or 90 days", "Revascularisation", "Comorbidity", "Verified amount", "Rate of patients served by segment, island, province or age"),
+  Definition = c(
+    "A member with at least one claim coded with the disease in the year, counted once, weighted to the national projection",
+    "A patient whose first claim in the cohort falls in the year; the figure of 2017 counts every patient served in 2017 as new, because the series starts in that year",
+    "Weighted patients served in the year divided by the national number of JKN members of the year, multiplied by 100,000",
+    "Outpatient visit or inpatient admission in a hospital (FKRTL); the primary-care contacts are counted separately",
+    "Age in years in the year of the claim, in five groups: under 40, 40 to 54, 55 to 64, 65 to 74 and 75 or more",
+    "Segment of the member: subsidised by the national budget (PBI APBN), subsidised by the local budget (PBI APBD), self-paying (PBPU), wage earners (PPU) or other non-workers",
+    "Island group of the province of residence of the member: Java, Sumatra, Sulawesi, Kalimantan, Bali and Nusa Tenggara, Maluku and Papua",
+    "Severity group of the INA-CBG casemix classification: mild, moderate or severe",
+    "Date of discharge minus date of admission, for stays of 0 to 120 days",
+    "Share of inpatient episodes whose discharge status is death",
+    "Share of inpatient episodes with a death in hospital and a stay of 0 to 30 days; a proxy that omits deaths after discharge",
+    "Share of inpatient episodes followed by another inpatient claim of the same patient, coded with the disease, within 30 or 90 days of discharge",
+    "An inpatient episode whose INA-CBG package describes percutaneous coronary intervention or bypass surgery; catheterisation and intensive care are recognised in the same way",
+    "A hospital claim of the patient in 2015 to 2024 carries the code of the disease in the admission diagnosis or in a secondary diagnosis",
+    "The amount of the hospital claim verified by BPJS Kesehatan, multiplied by the weight of the claim",
+    "Weighted patients of the cohort, observed from 2017 to 2024, divided by the weighted members of the group in the regular sample; the denominator of age is the age of the member in 2019"),
+  Field = c("PSTV01, PSTV15, FKL15A, SDX", "Year of the first claim", "DJSN; PSTV15", "FKL10", "PSTV03", "PSTV08", "PSTV09", "FKL23", "FKL03, FKL04", "FKL14", "FKL14, FKL03, FKL04",
+            "FKL10, FKL03, FKL04", "FKL19A", "FKL15A, SDX", "FKL48", "PSTV08, PSTV09, PSTV03, PSTV15"),
+  check.names = FALSE))
+```
+
+*Note.* The field names come from the BPJS Kesehatan sample. The rate of patients served by segment, island, province and age counts eight years of patients against one membership record, so the cumulative rate exceeds the rate of one year. *Source:* this study.
+
+## What the data checks found {#sec-data-checks}
+
+The checks found no inconsistencies in the extract counts. The patients in the strata add up to the cohort of `r N$n_cohort$text`, each weighted count is at least as large as the sample count, the shares of each characteristic add up to 100 per cent, and the cohort is at least as large as the number of patients ever admitted. The extract of raw hospital rows yielded the same `r N$n_rows$text` case claims and the same `r N$n_cohort$text` patients as the summary tables.
+
+Three data limitations affect interpretation. The case rule uses the admission diagnosis and excludes claims with an empty admission diagnosis field even when a secondary diagnosis carries the code. Procedure fields are unavailable, so revascularisation, catheterisation and intensive care are recognised from the text of the INA-CBG package. Text matching undercounts procedures coded in other packages. Only some membership records contain a year of death, so the membership file undercounts deaths (@sec-rq3).

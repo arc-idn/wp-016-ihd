@@ -1,0 +1,55 @@
+{
+ "tree": [
+  [
+   "code/R/arc_equity.R",
+   "5 contact",
+   "reviewed 29 Nov 2026: a proportion, category label, definition or method text, not a count of people"
+  ],
+  [
+   "paper/sections/p10_appendix.qmd",
+   "7 hospitalised patients",
+   "reviewed 29 Nov 2026: a proportion, category label, definition or method text, not a count of people"
+  ],
+  [
+   "paper/sections/p10_appendix.qmd",
+   "9 hospitalised patients died",
+   "reviewed 29 Nov 2026: a proportion, category label, definition or method text, not a count of people"
+  ],
+  [
+   "paper/sections/p10_appendix.qmd",
+   "1 of 9 hospitalised",
+   "wording of an earlier edition quoted in the revision table ('About 1 of 9 hospitalised patients died'), a proportion of thousands of admissions, not a count"
+  ],
+  [
+   "paper/sections/p10_appendix.qmd",
+   "1 of 7 hospitalised",
+   "wording of an earlier edition quoted in the revision table ('about 1 of 7 hospitalised patients received an invasive reperfusion procedure'), a proportion, not a count"
+  ]
+ ],
+ "render": [
+  [
+   "text",
+   "9 hospitalised patients died",
+   "About 1 of",
+   "reviewed 29 Nov 2026: proportion, category, definition or edition number, not a count of people"
+  ],
+  [
+   "text",
+   "1 of 9 hospitalised",
+   "About",
+   "reviewed 29 Nov 2026: proportion, category, definition or edition number, not a count of people"
+  ],
+  [
+   "text",
+   "7 hospitalised patients",
+   "Only about 1 of",
+   "reviewed 29 Nov 2026: proportion, category, definition or edition number, not a count of people"
+  ],
+  [
+   "text",
+   "1 of 7 hospitalised",
+   "Only about",
+   "reviewed 29 Nov 2026: proportion, category, definition or edition number, not a count of people"
+  ]
+ ]
+}

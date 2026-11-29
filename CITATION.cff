@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use this paper, its code or its tables, please cite the working paper as below."
+type: software
+title: "Chronic Ischaemic Heart Disease in National Health Insurance, 2017-2024"
+version: "1"
+date-released: 2026-11-29
+url: "https://arcinstitute.or.id/working-papers/16/"
+repository-code: "https://github.com/arc-idn/wp-016-ihd"
+license:
+  - CC-BY-4.0
+  - MIT
+authors:
+  - name: "ARC Research Center, Non-Communicable Diseases"
+abstract: "Ischaemic heart disease is the largest single cause of cardiovascular death worldwide. In 2019, ischaemic heart disease accounted for 9.14 million of the 18.6 million cardiovascular deaths (Roth et al., 2020). Guidelines place long-term medical therapy and risk-factor control at the centre of chronic care (Knuuti et al., 2020). Little is known from JKN claims about how many patients with chronic ischaemic heart disease the scheme serves, where the patients are served, how the patients fare in hospital and what care costs. The study described patients with chronic ischaemic heart disease served by JKN in hospital from 2017 to 2024."
+keywords:
+  - "JKN Services"
+  - "ischaemic heart disease"
+  - "coronary disease"
+  - "cardiology"
+  - "JKN"
+  - "cost"
+preferred-citation:
+  type: report
+  title: "Chronic Ischaemic Heart Disease in National Health Insurance, 2017-2024"
+  authors:
+    - name: "ARC Research Center, Non-Communicable Diseases"
+  institution:
+    name: "ARC Institute"
+  collection-title: "ARC Working Papers"
+  number: "16"
+  volume: 1
+  issue: "2"
+  version: "1"
+  year: 2026
+  month: 11
+  date-published: 2026-11-29
+  url: "https://arcinstitute.or.id/working-papers/16/"
+  license: CC-BY-4.0

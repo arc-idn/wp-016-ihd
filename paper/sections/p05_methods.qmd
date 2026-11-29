@@ -1,0 +1,62 @@
+# Methods {#sec-methods}
+
+## Design, weighting and rates {#sec-methods-design}
+
+The study repeats a descriptive cross-sectional analysis of claims for each year from 2017 to 2024. All counts of patients, claims or amounts are weighted by the sample weight (PSTV15) for national projection to JKN members, and the text labels any count from the sample as a sample count [@lumley2004]. The rate per 100,000 members divides the weighted number of patients served in a year by the national number of JKN members in the same year. The rate by segment, island, province and age divides the weighted patients of the whole cohort by the weighted members of each group, so the cumulative rate covers eight years and cannot be compared with a one-year rate. The age denominator is the age of the member in 2019, the middle of the period.
+
+## Care, severity and hospital outcomes {#sec-methods-outcomes}
+
+The service type field identifies the setting, and an inpatient episode is one inpatient claim. The same claim records the severity group, hospital class and ownership, and length of stay. Case fatality is the share of inpatient episodes with death in hospital recorded as the discharge status. The proxy of death within 30 days of the stay counts deaths in episodes with stays of 0 to 30 days. The proxy therefore equals case fatality apart from stays longer than 30 days. The proxy follows the 30-day mortality after admission that the OECD reports as a quality indicator for acute myocardial infarction [@oecd2023]. The claims lack records of deaths after discharge, so both measures are lower bounds. Readmission counts inpatient episodes followed by another inpatient claim for the same patient within 30 or 90 days of discharge. The second claim must also carry the code of the disease, so readmission for any other cause is not counted.
+
+## Revascularisation {#sec-methods-revasc}
+
+The sample claims carry no procedure code. An episode counts as revascularised when the INA-CBG package describes percutaneous coronary intervention or bypass surgery. An episode counts as catheterised or in intensive care when the package describes the procedure or unit. The analysis matches words in the package text, so procedures covered by another package are missed. The analysis treats the share of revascularisation as a measure of access to the procedure because stable coronary disease trials found no reduction in deaths with routine revascularisation [@boden2007; @maron2020].
+
+## Comorbidity {#sec-methods-comorbid}
+
+The analysis identifies eight conditions from three-character ICD-10 codes in the admission diagnosis and secondary diagnoses of any hospital claim for the patient from 2015 to 2024 [@quan2005]. The conditions are diabetes (E10 to E14), hypertension (I10 to I15), chronic kidney disease (N17 to N19), stroke (I60 to I69), heart failure (I50), dyslipidaemia (E78), acute myocardial infarction (I21 and I22), and obesity or metabolic disorders (E65 to E68). The whole cohort is the denominator for each condition's share. The count per patient covers five of the eight conditions (diabetes, hypertension, chronic kidney disease, heart failure and dyslipidaemia). The analysis counts an empty diagnosis field as no diagnosis. Incomplete secondary diagnosis coding makes the shares lower bounds.
+
+## Spending {#sec-methods-cost}
+
+Spending equals the amount verified by BPJS Kesehatan (field FKL48) times the claim weight, expressed in nominal billions of Indonesian rupiah. The mean cost is the mean verified amount of claims in the sample. The spending concentration ranks patients by each patient's total verified amount over the years and measures the share of total spending for the highest 1, 5, 10 and 20 per cent of weighted patients. The very high-cost thresholds are the 95th and 99th percentiles of claim amounts.
+
+## Equity measures {#sec-methods-equity}
+
+Four measures describe equity. The first is the rate of patients served by membership segment, island, province and age. The second, the inverse care law ratio, divides the rate of the self-paying segment (PBPU) by the mean rate of the two subsidised segments [@hart1971]. The third is the Kakwani-type Concentration Index, calculated using ARC's fixed method for JKN reports, with segments ranked from the subsidised national segment to non-workers [@wagstaff1991]. A positive value indicates concentration of the rate in higher-ranked segments. The fourth compares the share of patients ever admitted by segment using the chi-square test and Cramer's V on the unweighted sample. Without a measure of household wealth in the claims, the analysis uses membership segment as a proxy for economic position. The analysis retains the age-standardised ratio of the segments and an earlier Concentration Index of three outcomes from an earlier calculation without recomputing either measure.
+
+## Sensitivity of the case definition {#sec-methods-sens}
+
+The case rule selects a claim when the disease is the admission diagnosis or a secondary diagnosis. The analysis therefore groups inpatient episodes by the qualifying diagnosis and reports case fatality for each pathway. The case rule excludes claims with a disease code only in a secondary diagnosis under Z09.
+
+## Comparison with the community {#sec-methods-gap}
+
+Community prevalence comes from the individual file of Riskesdas 2018. Riskesdas 2018 asked whether a doctor ever diagnosed heart disease [@riskesdas2018]. The analysis calculates weighted prevalence per 1,000 persons for the nation and each province using the survey weight. The comparison sets the cumulative patients served from 2017 to 2024 and the patients served in 2024 against community prevalence per 1,000 members. The comparison is indicative because the sources use different definitions and denominators.
+
+## Inference and assumptions {#sec-methods-assumptions}
+
+All estimates describe the sample projected to national JKN membership and carry no confidence interval because the summary tables contain no measure of sampling variance. The chi-square p-value applies to the unweighted sample. The assumptions in @tbl-assumptions guide interpretation of the results.
+
+```{r}
+#| label: tbl-assumptions
+#| tbl-cap: "Assumptions of the analysis and the check or limit attached to each"
+# Table of the assumptions. Reads nothing; writes nothing.
+tab(data.frame(
+  Assumption = c("A claim coded with I20, I24 or I25 identifies a patient with chronic ischaemic heart disease",
+                 "The weight of the sample projects the patients and the claims to the national members",
+                 "The membership of the year is the denominator of the rate of the year",
+                 "A package of the INA-CBG describing a procedure identifies the procedure",
+                 "A death in hospital is the outcome of the admission",
+                 "The segment is a proxy of economic position",
+                 "The cumulative rate compares groups on the same basis"),
+  `Check or limit` = c(
+    "The code is read from the admission diagnosis or a secondary diagnosis, and a patient never admitted or coded is absent (@sec-cohort-def)",
+    "The weights are those of the regular sample; no variance is estimated, and the results carry no interval",
+    "The national membership comes from DJSN; the cumulative rates use the members of the regular sample",
+    "A procedure in another package is missed, so the shares are lower bounds, and the count of bypass operations is not a rate (@sec-rq5)",
+    "Deaths after discharge are not recorded, so the case fatality and the proxy of death within 30 days are lower bounds (@sec-rq3)",
+    "Household wealth is not in the claims; the segments differ in age, so the crude differences are partly differences of age (@sec-rq7)",
+    "Eight years of patients are divided by one membership record, so the rate overstates the rate of one year (@sec-measures)"),
+  check.names = FALSE))
+```
+
+*Note.* *Source:* this study.

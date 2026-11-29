@@ -1,0 +1,70 @@
+# Discussion {#sec-discussion}
+
+## Principal findings {#sec-principal}
+
+**JKN served more patients with chronic ischaemic heart disease over time, mostly as hospital outpatients, and the claims show unequal access to revascularisation.** The number of patients served rose from `r N$y17$text` in 2017 to `r N$y24$text` in 2024, while the rate per 100,000 members rose from `r N$rate17$text` to `r N$rate24$text`. About one inpatient episode in twenty ended in death in hospital, and one in ten included a revascularisation. The verified amount of hospital claims reached IDR `r N$cost24_tn$text` trillion in 2024. @tbl-hyp-results reports whether the data support each hypothesis.
+
+```{r}
+#| label: tbl-hyp-results
+#| tbl-cap: "Results by hypothesis"
+# Table of the results by hypothesis. Reads the register of numbers (R/11_numbers.R); writes nothing.
+tab(data.frame(
+  Hypothesis = c("H1. The number served rises faster than membership, with a fall in 2020 and 2021", "H2. Care is mostly outpatient hospital care",
+                 "H3. Admissions come mostly from other hospitals and directly, and most patients are treated near home", "H4. Fatality rises with age and severity, and the pooled figure is raised by secondary-diagnosis admissions",
+                 "H5. Patients carry several other diseases", "H6. Access to revascularisation is low and unequal", "H7. Spending is concentrated",
+                 "H8. The rate served differs by segment, island and province in a pattern that does not follow need", "H9. The patients served in one year are far fewer than the heart disease reported in the community"),
+  Result = c("Supported", "Supported", "Supported", "Supported", "Supported", "Supported", "Supported", "Partly supported", "Supported for one year; not for the cumulative number"),
+  Evidence = c(
+    paste0("The rate rose from ", N$rate17$text, " to ", N$rate24$text, " per 100,000 members and fell between 2019 (", N$rate19$text, ") and 2021 (", N$rate21$text, ")"),
+    paste0(N$p_rj_claims$text, " of the weighted claims are outpatient claims, and ", N$p_outonly$text, " of the patients have no admission"),
+    paste0("Hospitals refer ", N$ref_hosp$text, " of the episodes with a known referrer, and ", N$geo_same$text, " of the episodes occur in the district of the referring facility"),
+    paste0("The case fatality is ", N$cfr_u40$text, " below 40 years and ", N$cfr_75$text, " at 75 years or more, and ", N$path1_cfr$text, " against ", N$path2_cfr$text, " by pathway"),
+    paste0("Hypertension ", N$co_ht$text, ", heart failure ", N$co_hf$text, " and diabetes ", N$co_dm$text),
+    paste0("Revascularisation in ", N$revasc_all$text, " of the episodes, ", N$rv_mal$text, " in Maluku and Papua, ", N$rv_pbi$text, " in the subsidised segments"),
+    paste0("Admissions carry ", N$cost_ri_share$text, " of the amount, and the highest 10% of the patients carry ", N$par10$text),
+    paste0("The rate is ", N$rate_java$text, " in Java and ", N$rate_mal$text, " in Maluku and Papua; the crude order of the segments reverses after standardisation for age"),
+    paste0("The rate of 2024 is ", N$jkn_24$text, " per 1,000 against ", N$rkd_per_mille$text, " in the survey, and the cumulative rate is ", N$jkn_cum$text)),
+  check.names = FALSE))
+```
+
+*Note.* *Source:* this study.
+
+## Comparison with other studies {#sec-comparison}
+
+**The fall in the number of patients in 2020 is smaller than the fall reported for cardiovascular services in referral hospitals.** A claims study found `r N$nug_fall$text` fewer cardiovascular patients in referral hospitals in 2020 than in 2019 [@nugraheni2023]. The number of patients with chronic ischaemic heart disease in the sample fell by `r N$fall20$text` in 2020. Long-term follow-up of chronic patients may explain the smaller fall, but the data cannot establish the reason.
+
+**The low share of revascularisation in the eastern islands fits the geography of catheterisation laboratories.** A survey of laboratories found short travel times in Java and Bali, long travel times in Maluku and Papua, and BPJS Kesehatan coverage for fewer than half of the laboratories [@dakota2026]. The share of revascularisation in the claims is `r N$rv_mal$text` in Maluku and Papua and `r N$rv_sul$text` in Sulawesi, against `r N$rv_java$text` in Java. A regional study of acute coronary syndrome found the share of patients treated with thrombolysis or percutaneous coronary intervention more than doubled after the national scheme began [@qalby2024]. The regional study covered a different population from the chronic ischaemic heart disease cohort, so the shares cannot be compared.
+
+**A revascularisation share of one tenth is not a deficit by itself.** Two trials of stable coronary disease found no reduction in deaths with routine revascularisation when patients received optimal medical therapy [@boden2007; @maron2020]. Guidelines place medical therapy and risk-factor control at the centre of chronic care [@knuuti2020; @virani2023]. The claims record contact with services but give no information on drugs used for secondary prevention, so the analysis cannot show whether patients received the recommended therapy. A survey of 17 countries found low use of secondary prevention drugs in the community, especially in low-income countries [@yusuf2011].
+
+**The pattern of rates by segment follows age, qualifying the inverse care law interpretation.** The crude rate is highest among non-workers and self-paying members, a pattern resembling Hart's inverse care law [@hart1971]. The age-standardised ratio is lowest for non-workers and highest for wage earners, so the crude order follows the members' ages. The ratio of crude rates for the self-paying segment to the subsidised segments is `r N$icl$text`. The crude ratio should not be read as a measure of unequal access. The share of revascularisation is `r N$rv_pbi$text` in the subsidised segments, against `r N$rv_nonpbi$text` outside the subsidised segments. Unlike the crude rate, the difference in revascularisation shares signals access, although age and case mix also differ between membership segments.
+
+## Interpretation by hypothesis {#sec-interpretation}
+
+**Growth in the number served reflects the accumulation of survivors, membership growth and increased access, and the claims cannot separate the three.** The rate rose `r N$rate_fold$text`-fold, while the number of new patients per 100,000 members fell until 2021 and then rose. As patients already served accumulate, fewer patients count as new in later years, so the series of new patients does not measure incidence. Rising outpatient claims and primary-care contacts suggest more follow-up of the same patients, while rising patient numbers suggest wider access to hospital outpatient care.
+
+**Fatality in the secondary-diagnosis pathway suggests that the case rule mixes two populations.** Case fatality is `r N$path1_cfr$text` for admissions with the disease as the admission diagnosis, compared with `r N$path2_cfr$text` for admissions with the disease only as a secondary diagnosis. The pooled case fatality of `r N$cfr_all$text` is therefore an average across a chronic cardiac population and a population admitted for other conditions. The admission-diagnosis pathway gives a narrower definition of a chronic cardiac admission.
+
+**The gap with the community depends on the claims period.** Patients served in 2024 are `r N$gap_share24$text` of the heart disease reported by adults in 2018, while patients served over eight years are `r N$gap_share_cum$text` of the reported level. The survey counts heart disease of every form and at every age, whereas the claims count chronic ischaemic heart disease served in hospital. The two figures answer different questions, and the provincial ratios show where the claims reach fewer patients than the survey reports.
+
+## Limitations {#sec-limitations}
+
+The paper states each limitation where a result depends on the limitation.
+
+**Claims show contact with care, not need.** The rate of patients served is a lower bound for disease in the community. Undetected patients and patients treated in primary care without a claim or using services outside JKN are absent from the sample. The sample contains no information on drugs, blood pressure, laboratory results or angiograms.
+
+**The case rule depends on the admission diagnosis field.** The case rule excludes claims with an empty admission diagnosis, even when a secondary diagnosis carries the code. The series therefore excludes claims from 2015 and 2016 and covers 2017 to 2024. The field is empty in `r N$na17$text` of hospital claims for cohort patients in 2017 and `r N$na18$text` in hospital claims in 2018, so the rise in patient numbers from 2017 to 2019 may partly reflect more complete recording of the admission diagnosis. The analysis does not measure the effect on patient numbers.
+
+**Procedures and deaths are only partly recorded.** Revascularisation, catheterisation and intensive care are recognised from the text of the package, so procedures coded in other packages are undercounted. Deaths are recorded in hospital and partly in the membership file, so case fatality, the proxy of death within 30 days and recorded deaths are lower bounds. Only admissions coded with the disease count towards readmission with the disease.
+
+**The rates by group are cumulative and unweighted for age.** Rates by segment, island, province and age divide the patients served over eight years by one membership record, so the rates exceed one-year rates. Membership segment is a proxy for economic position. Household wealth is unavailable. The paper reports no interval because the summary tables lack a measure of sampling variance.
+
+**Five exhibits come from an earlier calculation.** The exhibits on patient characteristics, the referral link by setting, continuity of visits, the earlier concentration index and the age-standardised ratio retain values calculated earlier from the same data, without recomputation.
+
+## Implications for JKN and programme monitoring {#sec-implications}
+
+**The claims already support annual monitoring of chronic ischaemic heart disease in hospital care.** BPJS Kesehatan and the Ministry of Health could use the same claims to report the number of patients served, the rate per 100,000 members, the share of inpatient episodes with a revascularisation by island and segment, and case fatality by pathway. The figures in this paper provide a baseline for such monitoring.
+
+**Procedure codes, dispensed drugs, and the date and cause of death would change the interpretation.** Procedure codes in the claims would replace recognition from the text of the package. Linkage to a death register would replace the proxy of death within 30 days. Dispensing records would show whether outpatients receive secondary prevention therapy. @sec-data-required lists the data needed and what each would show.
+
+**The share of revascularisation by island is a signal for the planning of catheterisation services.** The shares in Sulawesi and in Maluku and Papua are far below the share in Java, and the survey of laboratories reports long travel times in the east [@dakota2026]. With data on distance to the nearest laboratory, planners may examine whether the difference reflects access or patient case mix.
